@@ -9,7 +9,7 @@ from .models import (
 from .exceptions import ProductNotFound
 
 def to_model(product: Product):
-    ProductOut(
+    return ProductOut(
         id=product.id,
         vendor_id=product.vendor_id,
         description=product.description,

@@ -15,7 +15,7 @@ class Product(Base):
     images_folder: Mapped[str] = mapped_column(String(500))
     price: Mapped[int] = mapped_column(BigInteger, nullable=False)
     stock: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(True), server_default=func.now())
 
 # [---- error models ----]
 class ProductNotFoundDetails(BaseModel):
