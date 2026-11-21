@@ -2,6 +2,7 @@ from datetime import datetime, timezone, timedelta
 import jwt
 from sqlalchemy.orm import Session
 from ecommerce import config
+from ecommerce.core import Session as SessionMaker, ph
 from ecommerce.users.models import (
     UserIn
 )
@@ -60,14 +61,22 @@ def signup(user_in: UserIn, session: Session):
         token=token
     )
 
-def login(form: LoginForm, session: Session):
-    user = users_service.by_phone(form.phone, session)
-    if not user:
-        raise WrongCredentials()
-    if not user.verify_password(form.password):
+def login(form: LoginForm):
+    password_hash = None
+    id = None
+
+    with SessionMaker.begin() as session:
+        user = users_service.by_phone(form.phone, session)
+        if user: 
+            password_hash = user.password_hash
+            id = user.id
+        else:
+            raise WrongCredentials()
+
+    if not ph.verify(password_hash, form.password):
         raise WrongCredentials()
 
-    token = generate_token(user.id)
+    token = generate_token(id)
     return AuthToken(
         type="bearer",
         token=token
