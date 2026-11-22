@@ -79,3 +79,34 @@ The FastAPI entry point is `ecommerce:app`.
 Protected routes require an `Authorization: Bearer <token>` header.
 
 > **Swagger limitation:** Swagger UI currently ignores `Authorization` headers for protected routes. Use a different API client, such as Postman or Insomnia, and set the `Authorization: Bearer <token>` header manually.
+
+## Load testing
+
+The included `locustfile.py` has read-only anonymous scenarios and authenticated account scenarios.
+
+Run the Locust web UI:
+
+```powershell
+uvx --with python-dotenv locust
+```
+
+Or run headless:
+
+```powershell
+uvx --with python-dotenv locust --headless --users 20 --spawn-rate 2 -H http://127.0.0.1:8000 --run-time 5m
+```
+
+Set known database IDs to exercise positive resource routes:
+
+```powershell
+$env:LOCUST_USER_IDS="1,2"
+$env:LOCUST_VENDOR_IDS="9,15"
+$env:LOCUST_PRODUCT_IDS="1,2"
+```
+
+By default, authenticated users create unique test accounts at startup. To reuse an existing account instead:
+
+```powershell
+$env:LOCUST_LOGIN_PHONE="09123456789"
+$env:LOCUST_LOGIN_PASSWORD="test-password"
+```
