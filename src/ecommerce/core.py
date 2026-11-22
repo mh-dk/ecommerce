@@ -1,18 +1,25 @@
 from typing import Annotated
 from argon2 import PasswordHasher
-from fastapi import Request, Depends
+from fastapi import Depends
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session as SqlAlchemySession
 from ecommerce import config
 
-engine = create_engine(config.SQLALCHEMY_URL)
+engine = create_engine(
+    config.SQLALCHEMY_URL,
+    pool_size=config.SQLALCHEMY_POOL_SIZE,
+    max_overflow=config.SQLALCHEMY_POOL_SIZE,
+    pool_timeout=30,
+    pool_pre_ping=True,
+)
 Session = sessionmaker(engine)
 ph = PasswordHasher()
 
 class Base(DeclarativeBase):
     ...
 
-def get_database_session(request: Request):
-    return request.state.session
+def get_database_session():
+    with Session.begin() as session:
+        yield session
 
-type DbSession = Annotated[SqlAlchemySession, Depends(get_database_session)]
+type DbSession = Annotated[SqlAlchemySession, Depends(get_database_session, scope="function")]
