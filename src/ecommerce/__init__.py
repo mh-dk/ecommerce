@@ -12,18 +12,10 @@ def service_error_response(exc: ServiceError):
         {
             "code": exc.error_code,
             "msg": exc.msg,
-            "details": exc.details or {}
+            "details": exc.details.model_dump() if exc.details else {}
         },
         exc.status_code
     )
-
-@app.middleware("http")
-async def database_session_middleware(request: Request, call_next):
-    with Session.begin() as session:
-        request.state.session = session
-        response = await call_next(request)
-
-    return response
 
 @app.middleware("http")
 async def auth_token_middleware(request: Request, call_next):

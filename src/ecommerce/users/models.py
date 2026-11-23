@@ -3,7 +3,7 @@ from datetime import datetime
 from argon2.exceptions import VerifyMismatchError
 from pydantic import BaseModel
 from sqlalchemy import BigInteger, String, DateTime, Text, func
-from sqlalchemy.orm import InstanceEvents, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
 from ecommerce.core import Base, ph
 
 # [---- orm models ----]

@@ -11,7 +11,7 @@ class Vendor(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
-    owner_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.name"), nullable=False)
+    owner_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=False)
     city_name: Mapped[str] = mapped_column(String(20), ForeignKey("cities.name"), nullable=False)
     province: Mapped[str] = mapped_column(String(20), ForeignKey("provinces.name"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(True), server_default=func.now())
