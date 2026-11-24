@@ -1,6 +1,5 @@
 from typing import Annotated
 from fastapi import Request, Depends, Header
-from opentelemetry.baggage import set_baggage
 from ecommerce.core import DbSession
 from ecommerce.auth import service as auth_service
 from ecommerce.auth.exceptions import (

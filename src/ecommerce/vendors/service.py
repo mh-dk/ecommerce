@@ -57,6 +57,4 @@ def create_vendor(model: VendorIn, user: User, session: Session):
     session.add(vendor)
     session.flush()
 
-    print(vendor.id)
-
     return vendor
