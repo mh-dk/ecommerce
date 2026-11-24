@@ -1,6 +1,8 @@
 from typing import Annotated
 from fastapi import Request, Depends, Header
+from opentelemetry.baggage import set_baggage
 from ecommerce.core import DbSession
+from ecommerce.auth import service as auth_service
 from ecommerce.auth.exceptions import (
     BadToken
 )
@@ -10,12 +12,18 @@ from ecommerce.users.models import (
 from ecommerce.users import service as users_service
 
 def current_user(
-    request:Request, 
     session: DbSession,
-    Authorization: Annotated[str, Header()] # forcing Authorization header
+    Authorization: Annotated[str, Header()]
 ):
+    token = auth_service.token_from_header(Authorization)
+    data = auth_service.data_from_token(token)
+    sub = data.get("sub")
+
+    if not sub:
+        raise BadToken()
+
     try:
-        user_id = int(request.state.token_sub)
+        user_id = int(sub)
     except ValueError:
         raise BadToken()
 
