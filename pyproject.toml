@@ -17,6 +17,7 @@ dependencies = [
 
 [project.scripts]
 ecommerce = "ecommerce:main"
+fake = "ecommerce.fake:main"
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]
@@ -24,3 +25,11 @@ build-backend = "uv_build"
 
 [tool.fastapi]
 entrypoint = "ecommerce:app"
+
+[dependency-groups]
+load-test = [
+    "faker>=40.63.0",
+    "locust>=2.47.0",
+    "python-dotenv>=1.2.4",
+    "tqdm>=4.70.1",
+]
