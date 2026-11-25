@@ -1,3 +1,4 @@
+from sqlalchemy.pool import QueuePool
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from .core import Base, engine
@@ -19,6 +20,17 @@ def service_error_response(exc: ServiceError):
 @app.exception_handler(ServiceError)
 async def service_error_hanler(request: Request, exc: ServiceError):
     return service_error_response(exc)
+
+@app.get("/debug/pool")
+def pool_status():
+    p = engine.pool
+    if isinstance(p, QueuePool):
+        return {"checked_out": p.checkedout(), "idle": p.checkedin(), "in_use": p.checkedout(), "overflow": p.overflow()}
+    return p.status()
+
+@app.get("/debug/hi")
+def say_hi():
+    return "hello :D"
 
 app.include_router(router)
 
