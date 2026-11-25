@@ -25,19 +25,11 @@ class User(Base):
         except VerifyMismatchError:
             return False
 
-# [---- error models ----]
-class UserNotFoundDetails(BaseModel):
-    indicator: Literal["id"] | Literal["phone"]
-    value: int | str
-
-class DuplicatePhoneNumberDetails(BaseModel):
-    value: str
-
 # [---- logic models ----]
 class UserIn(BaseModel):
     firstname: str
     lastname: str
-    phone: str
+    phone_number: str
     email: str | None = None
     password: str
 
@@ -45,6 +37,14 @@ class UserOut(BaseModel):
     id: int
     firstname: str
     lastname: str
-    phone: str
+    phone_number: str
     email: str | None = None
     singed_up_at: datetime
+
+# [---- error models ----]
+class UserNotFoundDetails(BaseModel):
+    indicator: Literal["id"] | Literal["phone"]
+    value: int | str
+
+class DuplicatePhoneNumberDetails(BaseModel):
+    value: str

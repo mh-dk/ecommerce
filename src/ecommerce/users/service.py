@@ -17,7 +17,7 @@ def to_model(user: User):
         id=user.id,
         firstname=user.firstname,
         lastname=user.lastname,
-        phone=user.phone_number,
+        phone_number=user.phone_number,
         singed_up_at=user.created_at
     )
 
@@ -50,11 +50,11 @@ def by_phone_or_raise(phone_number: str, session: Session):
     return user
 
 def create_user(user_in: UserIn, session: Session):
-    existing_user = by_phone(user_in.phone, session)
+    existing_user = by_phone(user_in.phone_number, session)
     if existing_user:
         raise DuplicatePhoneNumber().add_details(
             DuplicatePhoneNumberDetails(
-                value=user_in.phone
+                value=user_in.phone_number
             )
         )
 
@@ -62,7 +62,7 @@ def create_user(user_in: UserIn, session: Session):
     user = User(
         firstname=user_in.firstname,
         lastname=user_in.lastname,
-        phone_number=user_in.phone,
+        phone_number=user_in.phone_number,
         email=user_in.email,
         password_hash=password_hash
     )

@@ -12,14 +12,9 @@ class Vendor(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     owner_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=False)
-    city_name: Mapped[str] = mapped_column(String(20), ForeignKey("cities.name"), nullable=False)
+    city: Mapped[str] = mapped_column(String(20), ForeignKey("cities.name"), nullable=False)
     province: Mapped[str] = mapped_column(String(20), ForeignKey("provinces.name"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(True), server_default=func.now())
-
-# [---- error models ----]
-class VendorDoesNotExistDetails(BaseModel):
-    indicator: Literal["id", "owner"]
-    value: int | str
 
 # [---- logic models ----]
 class VendorIn(BaseModel):
@@ -30,7 +25,12 @@ class VendorIn(BaseModel):
 class VendorOut(BaseModel):
     id: int
     name: str
-    owner: int
+    owner_id: int
     city: str
     province: str
     created_at: datetime
+
+# [---- error models ----]
+class VendorDoesNotExistDetails(BaseModel):
+    indicator: Literal["id", "owner"]
+    value: int | str

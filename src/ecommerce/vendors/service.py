@@ -15,8 +15,8 @@ def to_model(vendor: Vendor):
     return VendorOut(
         id=vendor.id,
         name=vendor.name,
-        owner=vendor.owner_id,
-        city=vendor.city_name,
+        owner_id=vendor.owner_id,
+        city=vendor.city,
         province=vendor.province,
         created_at=vendor.created_at
     )

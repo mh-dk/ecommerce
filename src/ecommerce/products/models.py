@@ -17,11 +17,6 @@ class Product(Base):
     stock: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(True), server_default=func.now())
 
-# [---- error models ----]
-class ProductNotFoundDetails(BaseModel):
-    indicator: Literal["id", "vendor"]
-    value: int
-
 # [---- logic models ----]
 class ProductIn(BaseModel):
     vendor_id: int
@@ -36,3 +31,8 @@ class ProductOut(BaseModel):
     price: int
     stock: int
     created_at: datetime
+
+# [---- error models ----]
+class ProductNotFoundDetails(BaseModel):
+    indicator: Literal["id", "vendor"]
+    value: int
