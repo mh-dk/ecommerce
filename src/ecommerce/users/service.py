@@ -15,7 +15,7 @@ def get(user_id: int, session: Session):
     return session.get(User, user_id)
 
 def get_or_raise(user_id: int, session: Session):
-    user = session.get(User, user_id)
+    user = get(user_id, session)
     if not user:
         raise UserNotFound("id", user_id).add_details(
             UserNotFoundDetails(

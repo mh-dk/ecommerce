@@ -1,7 +1,6 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from ecommerce.auth import service as auth_service
-from .core import Session, Base, engine
+from .core import Base, engine
 from .exceptions import ServiceError
 from .views import router
 

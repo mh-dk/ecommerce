@@ -1,5 +1,3 @@
-from urllib import response
-
 from fastapi import APIRouter
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUser
