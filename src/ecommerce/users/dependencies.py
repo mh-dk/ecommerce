@@ -10,7 +10,7 @@ from ecommerce.users.models import (
 )
 from ecommerce.users import service as users_service
 
-def current_user(
+def current_user_id(
     Authorization: Annotated[str, Header()]
 ):
     token = auth_service.token_from_header(Authorization)
@@ -21,17 +21,20 @@ def current_user(
         raise BadToken()
 
     try:
-        user_id = int(sub)
+        return int(sub)
     except ValueError:
         raise BadToken()
 
-    if user_id:
-        with db_session() as session:
-            user = users_service.get(user_id, session)
-        if not user:
-            raise BadToken()
-        return user
-    else:
-        raise BadToken()
+def current_user(
+    Authorization: Annotated[str, Header()]
+):
+    user_id = current_user_id(Authorization)
 
+    with db_session() as session:
+        user = users_service.get(user_id, session)
+    if not user:
+        raise BadToken()
+    return user
+
+type CurrentUsersId = Annotated[int, Depends(current_user_id)]
 type CurrentUser = Annotated[User, Depends(current_user)]
