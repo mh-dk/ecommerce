@@ -1,6 +1,6 @@
 from typing import Annotated
-from fastapi import Request, Depends, Header
-from ecommerce.core import DbSession
+from fastapi import Depends, Header
+from ecommerce.core import db_session
 from ecommerce.auth import service as auth_service
 from ecommerce.auth.exceptions import (
     BadToken
@@ -11,7 +11,6 @@ from ecommerce.users.models import (
 from ecommerce.users import service as users_service
 
 def current_user(
-    session: DbSession,
     Authorization: Annotated[str, Header()]
 ):
     token = auth_service.token_from_header(Authorization)
@@ -27,7 +26,8 @@ def current_user(
         raise BadToken()
 
     if user_id:
-        user = users_service.get(user_id, session)
+        with db_session() as session:
+            user = users_service.get(user_id, session)
         if not user:
             raise BadToken()
         return user

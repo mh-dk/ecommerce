@@ -1,4 +1,5 @@
 from typing import Annotated
+from contextlib import contextmanager
 from argon2 import PasswordHasher
 from fastapi import Depends
 from sqlalchemy import create_engine
@@ -12,14 +13,20 @@ engine = create_engine(
     pool_timeout=30,
     pool_pre_ping=True,
 )
-Session = sessionmaker(engine)
+Session = sessionmaker(engine, expire_on_commit=False)
 ph = PasswordHasher()
 
 class Base(DeclarativeBase):
     ...
 
-def get_database_session():
+@contextmanager
+def db_session():
     with Session.begin() as session:
+            yield session
+
+def get_database_session():
+    with db_session() as session:
         yield session
+
 
 type DbSession = Annotated[SqlAlchemySession, Depends(get_database_session, scope="function")]
