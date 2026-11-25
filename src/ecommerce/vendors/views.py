@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from ecommerce.core import DbSession
-from ecommerce.users.dependencies import CurrentUser
+from ecommerce.users.dependencies import CurrentUser, CurrentUsersId
 from ecommerce.products.models import (
     ProductOut
 )
@@ -22,8 +22,8 @@ def vendors_products(id: int, session:DbSession):
     return products_service.get_by_vendor(id, session)
 
 @router.get("/owner/me", response_model=list[VendorOut])
-def current_users_vendor(current_user: CurrentUser, session: DbSession):
-    return vendors_service.get_by_owner(current_user.id, session)
+def current_users_vendor(current_user_id: CurrentUsersId, session: DbSession):
+    return vendors_service.get_by_owner(current_user_id, session)
 
 @router.get("/owner/{owner_id}", response_model=list[VendorOut])
 def vendor_by_owner(owner_id: int, session: DbSession):
