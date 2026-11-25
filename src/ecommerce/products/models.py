@@ -36,3 +36,7 @@ class ProductOut(BaseModel):
 class ProductNotFoundDetails(BaseModel):
     indicator: Literal["id", "vendor"]
     value: int
+
+class CreateAccessDeniedDetails(BaseModel):
+    reason: Literal["vendor"]
+    value: int | str
