@@ -5,21 +5,10 @@ from .models import (
     Vendor,
     VendorDoesNotExistDetails,
     VendorIn,
-    VendorOut
 )
 from .execptions import (
     VendorDoesNotExist
 )
-
-def to_model(vendor: Vendor):
-    return VendorOut(
-        id=vendor.id,
-        name=vendor.name,
-        owner_id=vendor.owner_id,
-        city=vendor.city,
-        province=vendor.province,
-        created_at=vendor.created_at
-    )
 
 def get(vendor_id: int, session: Session):
     return session.get(Vendor, vendor_id)
@@ -50,7 +39,7 @@ def create_vendor(model: VendorIn, user: User, session: Session):
     vendor = Vendor(
         name = model.name,
         owner_id = user.id,
-        city_name = model.city,
+        city = model.city,
         province = model.province
     )
 

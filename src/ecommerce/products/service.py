@@ -4,19 +4,8 @@ from .models import (
     Product,
     ProductNotFoundDetails,
     ProductIn,
-    ProductOut
 )
 from .exceptions import ProductNotFound
-
-def to_model(product: Product):
-    return ProductOut(
-        id=product.id,
-        vendor_id=product.vendor_id,
-        description=product.description,
-        price=product.price,
-        stock=product.stock,
-        created_at=product.created_at
-    )
 
 def get(product_id: int, session: Session):
     return session.get(Product, product_id)

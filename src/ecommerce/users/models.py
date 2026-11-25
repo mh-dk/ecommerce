@@ -16,7 +16,7 @@ class User(Base):
     phone_number: Mapped[str] = mapped_column(String(15), unique=True, index=True)
     email: Mapped[str] = mapped_column(String(255), nullable=True)
     balance: Mapped[int] = mapped_column(BigInteger, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(True), server_default=func.now())
+    singed_up_at: Mapped[datetime] = mapped_column(DateTime(True), server_default=func.now())
     password_hash = mapped_column(Text)
 
     def verify_password(self, input: str):
