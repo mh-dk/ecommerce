@@ -23,10 +23,10 @@ def get_or_raise(product_id: int, session: Session):
 
     return product
 
-def by_vendor(vendor_id: int, session: Session):
+def get_by_vendor(vendor_id: int, session: Session):
     return session.query(Product).where(Product.vendor_id == vendor_id).all()
 
-def create_product(product_in: ProductIn, session: Session):
+def create(product_in: ProductIn, session: Session):
     vendor = vendors_service.get_or_raise(product_in.vendor_id, session)
     product = Product(
         vendor_id=vendor.id,

@@ -26,10 +26,10 @@ def get_or_raise(vendor_id: int, session: Session):
 
     return vendor
 
-def by_owner(owner_id: int, session: Session):
+def get_by_owner(owner_id: int, session: Session):
     return session.query(Vendor).where(Vendor.owner_id == owner_id).all()
 
-def create_vendor(model: VendorIn, user: User, session: Session):
+def create(model: VendorIn, user: User, session: Session):
     location_service.validate(
         model.province,
         model.city,

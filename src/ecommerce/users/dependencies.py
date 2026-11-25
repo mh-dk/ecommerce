@@ -27,7 +27,7 @@ def current_user(
         raise BadToken()
 
     if user_id:
-        user = users_service.by_id(user_id, session)
+        user = users_service.get(user_id, session)
         if not user:
             raise BadToken()
         return user

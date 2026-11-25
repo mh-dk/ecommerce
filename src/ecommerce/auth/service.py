@@ -54,7 +54,7 @@ def token_from_header(header:str):
     return token
 
 def signup(user_in: UserIn, session: Session):
-    user = users_service.create_user(user_in, session)
+    user = users_service.create(user_in, session)
     token = generate_token(user.id)
     return AuthToken(
         type="bearer",
@@ -66,7 +66,7 @@ def login(form: LoginForm):
     id = None
 
     with SessionMaker.begin() as session:
-        user = users_service.by_phone(form.phone, session)
+        user = users_service.get_by_phone(form.phone, session)
         if user: 
             password_hash = user.password_hash
             id = user.id

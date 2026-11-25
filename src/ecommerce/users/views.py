@@ -20,5 +20,5 @@ def get_current_users_balance(current_user: CurrentUser):
 
 @router.get("/{id}", response_model=UserOut)
 def get_user_by_id(id: int, session:DbSession):
-    return users_service.by_id_or_raise(id, session)
+    return users_service.get_or_raise(id, session)
     

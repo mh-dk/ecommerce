@@ -10,7 +10,7 @@ router = APIRouter()
 
 @router.post("/", response_model=ProductOut)
 def create_product(product_in: ProductIn, session: DbSession):
-    return product_service.create_product(product_in, session)
+    return product_service.create(product_in, session)
 
 @router.get("/{id}", response_model=ProductOut)
 def get_product_by_id(id: int, session: DbSession):

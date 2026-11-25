@@ -11,10 +11,10 @@ from .exceptions import (
     UserNotFound,
 )
 
-def by_id(user_id: int, session: Session):
+def get(user_id: int, session: Session):
     return session.get(User, user_id)
 
-def by_id_or_raise(user_id: int, session: Session):
+def get_or_raise(user_id: int, session: Session):
     user = session.get(User, user_id)
     if not user:
         raise UserNotFound("id", user_id).add_details(
@@ -25,10 +25,10 @@ def by_id_or_raise(user_id: int, session: Session):
         )
     return user
 
-def by_phone(phone_number: str, session: Session):
+def get_by_phone(phone_number: str, session: Session):
     return session.query(User).where(User.phone_number == phone_number).first()
 
-def by_phone_or_raise(phone_number: str, session: Session):
+def get_by_phone_or_raise(phone_number: str, session: Session):
     user = session.query(User).where(User.phone_number == phone_number).first()
     if not user:
         raise UserNotFound("phone number", phone_number).add_details(
@@ -39,8 +39,8 @@ def by_phone_or_raise(phone_number: str, session: Session):
         )
     return user
 
-def create_user(user_in: UserIn, session: Session):
-    existing_user = by_phone(user_in.phone_number, session)
+def create(user_in: UserIn, session: Session):
+    existing_user = get_by_phone(user_in.phone_number, session)
     if existing_user:
         raise DuplicatePhoneNumber().add_details(
             DuplicatePhoneNumberDetails(
