@@ -1,7 +1,8 @@
 from typing import Literal
 from datetime import datetime
+from decimal import Decimal
 from pydantic import BaseModel
-from sqlalchemy import BigInteger, DateTime, ForeignKey, String, func
+from sqlalchemy import DECIMAL, BigInteger, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 from ecommerce.core import Base
 
@@ -14,6 +15,9 @@ class Vendor(Base):
     owner_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=False)
     city: Mapped[str] = mapped_column(String(20), ForeignKey("cities.name"), nullable=False)
     province: Mapped[str] = mapped_column(String(20), ForeignKey("provinces.name"), nullable=False)
+    rating: Mapped[Decimal] = mapped_column(DECIMAL(3, 2), server_default="0.0")
+    products_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    total_ratings: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(True), server_default=func.now())
 
 # [---- logic models ----]
@@ -28,6 +32,9 @@ class VendorOut(BaseModel):
     owner_id: int
     city: str
     province: str
+    products_count: int
+    rating: float
+    total_ratings: int
     created_at: datetime
 
 # [---- error models ----]

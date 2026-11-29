@@ -40,6 +40,7 @@ def create(product_in: ProductIn, user_id: int, session: Session):
                 value=vendor.id
             )
         )
+    vendor.products_count += 1
 
     product = Product(
         vendor_id=vendor.id,

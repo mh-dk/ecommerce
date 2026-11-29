@@ -1,7 +1,8 @@
 from typing import Literal
 from datetime import datetime
+from decimal import Decimal
 from pydantic import BaseModel
-from sqlalchemy import BigInteger, DateTime, Integer, ForeignKey, Text, String, func
+from sqlalchemy import BigInteger, DateTime, Integer, Numeric, ForeignKey, Text, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 from ecommerce.core import Base
 
@@ -15,6 +16,8 @@ class Product(Base):
     images_folder: Mapped[str] = mapped_column(String(500))
     price: Mapped[int] = mapped_column(BigInteger, nullable=False)
     stock: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rating: Mapped[Decimal] = mapped_column(Numeric(2, 1), nullable=False, server_default="0.0")
+    ratings_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(True), server_default=func.now())
 
 # [---- logic models ----]
@@ -30,6 +33,8 @@ class ProductOut(BaseModel):
     description: str
     price: int
     stock: int
+    rating: float
+    ratings_count: int
     created_at: datetime
 
 # [---- error models ----]
