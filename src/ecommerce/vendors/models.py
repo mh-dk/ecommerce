@@ -5,6 +5,10 @@ from pydantic import BaseModel
 from sqlalchemy import DECIMAL, BigInteger, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 from ecommerce.core import Base
+from ecommerce.pagination.models import (
+    PBody,
+    PQuery
+)
 
 # [---- orm models ----]
 class Vendor(Base):
@@ -36,6 +40,18 @@ class VendorOut(BaseModel):
     rating: float
     total_ratings: int
     created_at: datetime
+
+type VendorPSort = Literal["most_relatable", "rating"]
+
+class VendorPFilter(BaseModel):
+    province: str | None = None
+    city: str | None = None
+
+class VendorPQuery(PQuery[VendorPSort, VendorPFilter]):
+    pass
+
+class VendorPBody(PBody[VendorOut, VendorPFilter]):
+    pass
 
 # [---- error models ----]
 class VendorDoesNotExistDetails(BaseModel):

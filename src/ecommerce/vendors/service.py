@@ -5,6 +5,10 @@ from .models import (
     Vendor,
     VendorDoesNotExistDetails,
     VendorIn,
+    VendorOut,
+    VendorPBody,
+    VendorPFilter,
+    VendorPQuery,
 )
 from .execptions import (
     VendorDoesNotExist
@@ -47,3 +51,62 @@ def create(model: VendorIn, user: User, session: Session):
     session.flush()
 
     return vendor
+
+def pagination(
+    query: VendorPQuery,
+    session: Session,
+) -> VendorPBody:
+    vendor_filter = query.p_filter or VendorPFilter()
+    filtered_query = session.query(Vendor)
+
+    if query.p_q:
+        filtered_query = filtered_query.filter(
+            Vendor.name.ilike(f"%{query.p_q}%")
+        )
+    if vendor_filter.province is not None:
+        filtered_query = filtered_query.filter(
+            Vendor.province == vendor_filter.province
+        )
+    if vendor_filter.city is not None:
+        filtered_query = filtered_query.filter(
+            Vendor.city == vendor_filter.city
+        )
+
+    total = filtered_query.count()
+    sort = query.p_sort or "most_relatable"
+    sort_columns = {
+        "rating": Vendor.rating,
+    }
+
+    if sort in sort_columns:
+        column = sort_columns[sort]
+        sort_direction = query.p_sort_dir
+        if sort_direction is None:
+            sort_direction = "asc" if sort == "cheapest" else "desc"
+        ordering = column.asc() if sort_direction == "asc" else column.desc()
+        filtered_query = filtered_query.order_by(ordering)
+
+    vendors = (
+        filtered_query
+        .offset(query.p_start)
+        .limit(query.p_size)
+        .all()
+    )
+
+    return VendorPBody.model_validate(
+        {
+            "p": {
+                "items": [
+                    VendorOut.model_validate(vendor, from_attributes=True)
+                    for vendor in vendors
+                ],
+                "start": query.p_start,
+                "size": query.p_size,
+                "sort": sort,
+                "filter": vendor_filter,
+                "total": total,
+                "total_pages": total//query.p_size,
+                "total_in_page": len(vendors),
+            }
+        }
+    )

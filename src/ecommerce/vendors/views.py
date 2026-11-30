@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUser, CurrentUsersId
 from ecommerce.products.models import (
@@ -6,12 +8,17 @@ from ecommerce.products.models import (
 )
 from .models import (
     VendorIn,
-    VendorOut
+    VendorOut,
+    VendorPQuery
 )
 from . import service as vendors_service
 from ecommerce.products import service as products_service
 
 router = APIRouter()
+
+@router.get("/p")
+def vendor_pagination(query: Annotated[VendorPQuery, Query()], session: DbSession):
+    return vendors_service.pagination(query, session)
 
 @router.get("/{id}", response_model=VendorOut)
 def vendor_by_id(id: int, session: DbSession):
