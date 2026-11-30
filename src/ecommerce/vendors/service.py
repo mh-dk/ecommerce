@@ -1,3 +1,5 @@
+from typing import Never
+
 from sqlalchemy.orm import Session
 from ecommerce.users.models import User
 from ecommerce.location import service as location_service
@@ -14,19 +16,21 @@ from .execptions import (
     VendorDoesNotExist
 )
 
+def raise_not_found(id: int) -> Never:
+    raise VendorDoesNotExist("id", id).add_details(
+        VendorDoesNotExistDetails(
+            indicator="id",
+            value=id
+        )
+    )
+
 def get(vendor_id: int, session: Session):
     return session.get(Vendor, vendor_id)
 
 def get_or_raise(vendor_id: int, session: Session):
     vendor = get(vendor_id, session)
-
     if not vendor:
-        raise VendorDoesNotExist("id", vendor_id).add_details(
-            VendorDoesNotExistDetails(
-                indicator="id",
-                value=vendor_id
-            )
-        )
+        raise_not_found(vendor_id)
 
     return vendor
 
