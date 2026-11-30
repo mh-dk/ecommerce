@@ -1,3 +1,5 @@
+from typing import Never
+
 from sqlalchemy.orm import Session
 from ecommerce.vendors import service as vendors_service
 from ecommerce.vendors.models import Vendor
@@ -16,20 +18,22 @@ from .exceptions import (
     ProductNotFound
 )
 
+def raise_not_found(id: int) -> Never:
+    raise ProductNotFound("id", id).add_details(
+        ProductNotFoundDetails(
+            indicator="id",
+            value=id
+        )
+    )
+
 def get(product_id: int, session: Session):
     return session.get(Product, product_id)
 
 def get_or_raise(product_id: int, session: Session):
     product = get(product_id, session)
-
     if not product:
-        raise ProductNotFound("id", product_id).add_details(
-            ProductNotFoundDetails(
-                indicator="id",
-                value=product_id
-            )
-        )
-
+        raise_not_found(product_id)
+    
     return product
 
 def get_by_vendor(vendor_id: int, session: Session):
