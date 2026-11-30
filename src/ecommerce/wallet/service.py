@@ -28,3 +28,9 @@ def withdraw(user_id:int, model: WithdrawIn, session: Session):
 
     if model.amount > balance:
         raise NotEnoughCredit()
+
+    session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(balance=User.balance - model.amount)
+        )
