@@ -5,6 +5,10 @@ from pydantic import BaseModel
 from sqlalchemy import BigInteger, DateTime, Integer, Numeric, ForeignKey, Text, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 from ecommerce.core import Base
+from ecommerce.pagination.models import (
+    PBody,
+    PQuery
+)
 
 # [---- orm models ----]
 class Product(Base):
@@ -12,6 +16,7 @@ class Product(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     vendor_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vendors.id"), nullable=False)
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
     description: Mapped[str] = mapped_column(Text)
     images_folder: Mapped[str] = mapped_column(String(500))
     price: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -23,6 +28,7 @@ class Product(Base):
 # [---- logic models ----]
 class ProductIn(BaseModel):
     vendor_id: int
+    title: str
     description: str | None = None
     price: int
     stock: int
@@ -30,12 +36,28 @@ class ProductIn(BaseModel):
 class ProductOut(BaseModel):
     id: int
     vendor_id: int
+    title: str
     description: str
     price: int
     stock: int
     rating: float
     ratings_count: int
     created_at: datetime
+
+type ProductPSort = Literal["most_relatable", "cheapest", "most_expensive", "rating"]
+
+class ProductPFilter(BaseModel):
+    province: str | None = None
+    city: str | None = None
+    price_start: int | None = None
+    price_end: int | None = None
+    available: bool | None = None
+
+class ProductPQuery(PQuery[ProductPSort, ProductPFilter]):
+    pass
+
+class ProductPBody(PBody[ProductOut, ProductPFilter]):
+    pass
 
 # [---- error models ----]
 class ProductNotFoundDetails(BaseModel):
