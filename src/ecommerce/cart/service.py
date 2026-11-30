@@ -1,0 +1,151 @@
+from sqlalchemy import delete
+from sqlalchemy.sql.functions import sum, coalesce
+from sqlalchemy.orm import Session
+from ecommerce.cart.models import (
+    CantAddProductDetails,
+    CartItem,
+)
+from ecommerce.products.models import (
+    Product
+)
+from ecommerce.products import service as products_service
+from ecommerce.vendors.models import (
+    Vendor
+)
+from ecommerce.vendors import service as vendors_service
+from ecommerce.cart.exceptions import (
+    CantAddProduct,
+    ProductNotInCart
+)
+
+def add(user_id: int, product: Product | int, session: Session):
+    if isinstance(product, int):
+        product = products_service.get_or_raise(product, session)
+    vendor: Vendor = vendors_service.get(product.vendor_id, session) # type: ignore
+
+    if user_id == vendor.owner_id:
+        raise CantAddProduct().add_details(
+            CantAddProductDetails(
+                reason="same_owners"
+            )
+        )
+
+    item = get(user_id, product.id, session)
+    if item:
+        item.count += 1
+    else:
+        item = CartItem(
+                        user_id=user_id,
+                        product_id=product.id,
+                        count=1
+                    )
+        session.add(
+            item
+        )
+
+    if item.count > product.stock:
+        raise CantAddProduct().add_details(
+            CantAddProductDetails(reason="out_of_stock")
+        )
+
+    return {
+        "product": product,
+        "count": item.count
+    }
+
+def get(user_id:int, product_id: int, session: Session):
+    return session.get(CartItem, (user_id, product_id))
+
+def get_page(user_id: int, session: Session):
+    row = (
+        session.query(CartItem, Product, Vendor)
+        .join(Product, CartItem.product_id == Product.id)
+        .join(Vendor, Product.vendor_id == Vendor.id)
+    ).where(CartItem.user_id==user_id).all()
+    if not row:
+        row = []
+
+    count = 0
+    total = 0
+    tree: dict[
+        Vendor, 
+        list[dict[str, Product | int]]
+    ] = {}
+    cart_items: list[dict[str, Vendor | list[dict[str, Product | int]]]] = []
+
+    for cart_item, product, vendor in row:
+        count += cart_item.count
+        total += cart_item.count * product.price
+        items = tree.get(vendor)
+
+        if not items:
+            tree[vendor] = [
+                {
+                    "product": product,
+                    "count": cart_item.count
+                }
+            ]
+        else:
+            items.append(
+                {
+                    "product": product,
+                    "count": cart_item.count
+                }
+            )
+
+    for vendor, items in tree.items():
+        cart_items.append({
+                "vendor": vendor,
+                "items": items
+            }
+        )
+
+    return {
+        "count": count,
+        "total": total,
+        "items": cart_items
+    }
+
+def count(user_id: int, session:Session, product_id: int | None = None):
+    if product_id:
+        return (
+            session.query(CartItem.count)
+            .where(
+                CartItem.user_id == user_id,
+                CartItem.product_id == product_id
+            )
+            .first() or [0]
+        )[0]
+
+    return session.query(coalesce(sum(CartItem.count), 0)).where(CartItem.user_id == user_id).one()[0]
+
+def clear(user_id: int, session: Session, product_id: int | None = None):
+    if product_id:
+        session.execute((
+            delete(CartItem)
+            .where(
+                CartItem.user_id == user_id,
+                CartItem.product_id == product_id
+            )
+        ))
+
+    else:
+        session.execute((
+            delete(CartItem)
+            .where(
+                CartItem.user_id == user_id
+            )
+        ))
+
+def remove(user_id: int, product_id: int, session: Session):
+    item = get(user_id, product_id, session)
+
+    if item:
+        if item.count > 1:
+            item.count -= 1
+            return item.count
+        
+        session.delete(item)
+        return 0
+
+    raise ProductNotInCart()

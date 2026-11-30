@@ -7,6 +7,7 @@ from ecommerce.products.views import router as products_router
 from ecommerce.product_page.views import router as product_page_router
 from ecommerce.rating.views import router as rating_router
 from ecommerce.wallet.views import router as wallet_router
+from ecommerce.cart.views import router as cart_router
 
 router = APIRouter()
 
@@ -18,3 +19,4 @@ router.include_router(products_router, prefix="/products", tags=["Products"])
 router.include_router(product_page_router, prefix="/products/page", tags=["Products", "Pages"])
 router.include_router(rating_router, prefix="/rating", tags=["Rating"])
 router.include_router(wallet_router, prefix="/wallet", tags=["Wallet"])
+router.include_router(cart_router, prefix="/cart", tags=["Cart"])
