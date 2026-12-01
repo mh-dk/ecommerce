@@ -1,7 +1,9 @@
+from ecommerce.cart.models import (
+    CantAddProductDetails
+)
 from ecommerce.exceptions import ServiceError
 
-
-class CantAddProduct(ServiceError):
+class CantAddProduct(ServiceError[CantAddProductDetails]):
     status_code = 403
     error_code = "cart.add"
     msg_template = "cant add this product to cart"

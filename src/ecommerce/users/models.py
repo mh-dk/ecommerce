@@ -37,8 +37,6 @@ class UserOut(BaseModel):
     id: int
     firstname: str
     lastname: str
-    phone_number: str
-    email: str | None = None
     singed_up_at: datetime
 
 # [---- error models ----]
@@ -48,3 +46,13 @@ class UserNotFoundDetails(BaseModel):
 
 class DuplicatePhoneNumberDetails(BaseModel):
     value: str
+
+class UserNotFoundResponse(BaseModel):
+    code: str = "user.not_found"
+    msg: str = "no user with {indicator} {value} was found."
+    details: UserNotFoundDetails
+
+class DuplicatePhoneNumberResponse(BaseModel):
+    code: str = "user.duplicate_phone"
+    msg: str = "a user with this phone number already exists."
+    details: DuplicatePhoneNumberDetails

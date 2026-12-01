@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 # [---- logic models ----]
 class AuthToken(BaseModel):
@@ -9,3 +9,12 @@ class AuthToken(BaseModel):
 class LoginForm(BaseModel):
     phone: str
     password: str
+
+# [---- error models ----]
+class WrongCredentialsResponse(BaseModel):
+    code:str = Field("auth.wrong_credentials")
+    msg:str = Field("wrong phone number or password.")
+
+class BadTokenResponse(BaseModel):
+    code:str = Field("auth.bad_token")
+    msg:str = Field("token invalid, expiered or missing")

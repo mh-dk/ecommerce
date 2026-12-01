@@ -1,10 +1,13 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+from ecommerce.auth.models import BadTokenResponse
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUsersId
 from .models import (
-    ProductIn, 
+    CreateAccessDeniedResponse,
+    ProductIn,
+    ProductNotFoundResponse, 
     ProductOut,
     ProductPQuery
 )
@@ -12,7 +15,14 @@ from . import service as product_service
 
 router = APIRouter()
 
-@router.post("/", response_model=ProductOut)
+@router.post(
+    "/", 
+    response_model=ProductOut,
+    responses={
+        403: {"model": CreateAccessDeniedResponse},
+        401: {"model": BadTokenResponse}
+    }
+)
 def create_product(product_in: ProductIn, current_user_id: CurrentUsersId, session: DbSession):
     return product_service.create(product_in, current_user_id, session)
 
@@ -20,6 +30,12 @@ def create_product(product_in: ProductIn, current_user_id: CurrentUsersId, sessi
 def product_pagination(query: Annotated[ProductPQuery, Query()], session: DbSession):
     return product_service.pagination(query, session)
 
-@router.get("/{id}", response_model=ProductOut)
+@router.get(
+    "/{id}", 
+    response_model=ProductOut,
+    responses={
+        403: {"model": ProductNotFoundResponse}
+    }
+)
 def get_product_by_id(id: int, session: DbSession):
     return product_service.get_or_raise(id, session)

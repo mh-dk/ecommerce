@@ -3,11 +3,19 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUsersId
+from .models import (
+    InvalidRateResponse
+)
 from . import service as rating_service
 
 router = APIRouter()
 
-@router.post("/{product_id}")
+@router.post(
+    "/{product_id}",
+    responses={
+        403: {"model": InvalidRateResponse}
+    }
+)
 def submit_a_rating_for_product(
     product_id: int, 
     rate: Annotated[

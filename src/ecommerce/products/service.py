@@ -100,7 +100,6 @@ def pagination(
             stock_filter = Product.stock <= 0
         filtered_query = filtered_query.filter(stock_filter)
 
-    total = filtered_query.count()
     sort = query.p_sort or "most_relatable"
     sort_columns = {
         "cheapest": Product.price,
@@ -116,6 +115,7 @@ def pagination(
         ordering = column.asc() if sort_direction == "asc" else column.desc()
         filtered_query = filtered_query.order_by(ordering)
 
+    total = filtered_query.count()
     products = (
         filtered_query
         .offset(query.p_start)

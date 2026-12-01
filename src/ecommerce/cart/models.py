@@ -1,6 +1,5 @@
 from typing import Literal
-
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import BigInteger, ForeignKey, SmallInteger
 from sqlalchemy.orm import Mapped, mapped_column
 from ecommerce.core import Base
@@ -40,3 +39,12 @@ class CartPageProducts(BaseModel):
 # [---- error models ----]
 class CantAddProductDetails(BaseModel):
     reason: Literal["same_owners", "out_of_stock"]
+
+class CantAddProductResponse(BaseModel):
+    code:str = Field("cart.add")
+    msg:str = Field("this product is not available in cart")
+    details: CantAddProductDetails
+
+class ProductNotInCartResponse(BaseModel):
+    code:str = Field("cart.remove")
+    msg:str = Field("this product is not available in cart")

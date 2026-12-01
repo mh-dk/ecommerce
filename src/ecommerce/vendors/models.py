@@ -57,3 +57,8 @@ class VendorPBody(PBody[VendorOut, VendorPFilter]):
 class VendorDoesNotExistDetails(BaseModel):
     indicator: Literal["id", "owner"]
     value: int | str
+
+class VendorDoesNotExistResponse(BaseModel):
+    code: str = "vendor.not_exists"
+    msg: str = "no vendor with {indicator} {value} exists"
+    details: VendorDoesNotExistDetails

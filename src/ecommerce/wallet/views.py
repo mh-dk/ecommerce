@@ -1,8 +1,10 @@
 from fastapi import APIRouter
+from ecommerce.auth.models import BadTokenResponse
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUsersId
 from ecommerce.wallet.models import (
-    DepositIn, 
+    DepositIn,
+    NotEnoughCreditResponse, 
     WithdrawIn
 )
 from . import service as wallet_service
@@ -15,8 +17,14 @@ def wallet_page(current_user_id: CurrentUsersId, session: DbSession):
         "balance": wallet_service.amount(current_user_id, session)
     }
 
-@router.post("/deposit")
-def deposit_into_wallet(
+@router.post(
+    "/deposit",    
+    responses={
+        401: {"model": BadTokenResponse},
+        403: {"model": NotEnoughCreditResponse}
+    }
+)
+def deposit_from_wallet(
     current_user_id: CurrentUsersId,
     model: DepositIn,
     session: DbSession

@@ -1,7 +1,7 @@
 from typing import Literal
 from datetime import datetime
 from decimal import Decimal
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import BigInteger, DateTime, Integer, Numeric, ForeignKey, Text, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 from ecommerce.core import Base
@@ -37,7 +37,6 @@ class ProductOut(BaseModel):
     id: int
     vendor_id: int
     title: str
-    description: str
     price: int
     stock: int
     rating: float
@@ -67,3 +66,13 @@ class ProductNotFoundDetails(BaseModel):
 class CreateAccessDeniedDetails(BaseModel):
     reason: Literal["vendor"]
     value: int | str
+
+class CreateAccessDeniedResponse(BaseModel):
+    code: str = Field("product.create_access_denied")
+    msg: str = Field("this user cant create product for vendor [vendor_id]")
+    detils: CreateAccessDeniedDetails
+
+class ProductNotFoundResponse(BaseModel):
+    code: str = Field("product.not_found")
+    msg: str = Field("no product with {indicator} {value} was found")
+    details: ProductNotFoundDetails

@@ -5,4 +5,5 @@ T = TypeVar("T", bound=BaseModel)
 
 class ServiceErrorModel(BaseModel, Generic[T]):
     code: int
+    msg: str
     details: T
