@@ -14,6 +14,7 @@ router = APIRouter()
 
 @router.post(
     "/signup",
+    description="signes a new user",
     responses={
         409: {"model": DuplicatePhoneNumberResponse}
     }
@@ -22,7 +23,8 @@ def sign_up(user_in: UserIn, session: DbSession):
     return auth_service.signup(user_in, session)
 
 @router.post(
-    "/login", 
+    "/login",
+    description="logs user in and retuns login token",
     responses={
         404: {"model": WrongCredentialsResponse}
     }

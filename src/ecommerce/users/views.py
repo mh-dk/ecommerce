@@ -12,7 +12,8 @@ from . import service as users_service
 router = APIRouter()
 
 @router.get(
-    "/me", 
+    "/me",
+    description="gets current authenticated user",
     response_model=UserOut,
     responses={
         401: {"model": BadTokenResponse}
@@ -23,6 +24,7 @@ def get_current_user(current_user: CurrentUser):
 
 @router.get(
     "/me/balance",
+    description="gets the current authenticated user's balance",
     responses={
         401: {"model": BadTokenResponse},
     }
@@ -34,6 +36,7 @@ def get_current_users_balance(current_user: CurrentUser):
 
 @router.get(
     "/{id}",
+    description="gets a user by id",
     response_model=UserOut,
     responses={
         404: {"model": UserNotFoundResponse}

@@ -16,7 +16,8 @@ from . import service as cart_service
 router = APIRouter()
 
 @router.get(
-    "/", 
+    "/",
+    description="returns carts page",
     response_model=CartPageOut,
     responses={
         401: {"model": BadTokenResponse}
@@ -27,6 +28,7 @@ def cart_page(current_user_id: CurrentUsersId, db_session: DbSession):
 
 @router.get(
     "/count",
+    description="how many items are in cart",
     responses={
         401: {"model": BadTokenResponse}
     }
@@ -36,6 +38,7 @@ def number_of_items_in_cart(current_user_id: CurrentUsersId, db_session:DbSessio
 
 @router.get(
     "/{product_id}",
+    description="number of given product in the cart",
     responses={
         401: {"model": BadTokenResponse}
     }
@@ -46,7 +49,8 @@ def number_of_this_product_in_cart(product_id: int, current_user_id: CurrentUser
     }
 
 @router.post(
-    "/{product_id}", 
+    "/{product_id}",
+    description="adds a single unit of givin product to cart",
     response_model=CartAddOut,
     responses={
         401: {"model": BadTokenResponse},
@@ -58,6 +62,7 @@ def add_product_to_cart(product_id: int, current_user_id: CurrentUsersId, db_ses
 
 @router.delete(
     "/",
+    description="clears the cart. if product_id is passed, clears the cart only from givin product",
     responses={
         401: {"model": BadTokenResponse}
     }
@@ -70,6 +75,7 @@ def clear_the_cart(current_user_id: CurrentUsersId, db_session: DbSession, produ
 
 @router.delete(
     "/{product_id}",
+    description="removes a single unit of givin product from cart",
     responses={
         401: {"model": BadTokenResponse}
     }

@@ -11,7 +11,8 @@ from ecommerce.vendor_page import service
 router = APIRouter()
 
 @router.get(
-    "/{id}", 
+    "/{id}",
+    description="gets a vendor page by vendor id",
     response_model=VendorPageOut,
     responses={
         404: {"model": VendorDoesNotExistResponse}

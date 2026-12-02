@@ -11,7 +11,8 @@ from ecommerce.product_page import service
 router = APIRouter()
 
 @router.get(
-    "/{id}", 
+    "/{id}",
+    description="products page",
     response_model=ProductPageOut,
     responses={
         404: {"model": ProductNotFoundResponse},

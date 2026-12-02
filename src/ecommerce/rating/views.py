@@ -12,6 +12,7 @@ router = APIRouter()
 
 @router.post(
     "/{product_id}",
+    description="submit a rating for product. rewrites if rating already exists",
     responses={
         403: {"model": InvalidRateResponse}
     }

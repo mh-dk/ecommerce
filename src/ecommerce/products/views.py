@@ -16,7 +16,8 @@ from . import service as product_service
 router = APIRouter()
 
 @router.post(
-    "/", 
+    "/",
+    description="creates a product",
     response_model=ProductOut,
     responses={
         403: {"model": CreateAccessDeniedResponse},
@@ -26,12 +27,16 @@ router = APIRouter()
 def create_product(product_in: ProductIn, current_user_id: CurrentUsersId, session: DbSession):
     return product_service.create(product_in, current_user_id, session)
 
-@router.get("/p")
+@router.get(
+    "/p",
+    description="performs a pagination on products"
+)
 def product_pagination(query: Annotated[ProductPQuery, Query()], session: DbSession):
     return product_service.pagination(query, session)
 
 @router.get(
-    "/{id}", 
+    "/{id}",
+    description="product info by id",
     response_model=ProductOut,
     responses={
         403: {"model": ProductNotFoundResponse}

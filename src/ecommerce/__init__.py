@@ -21,14 +21,20 @@ def service_error_response(exc: ServiceError):
 async def service_error_hanler(request: Request, exc: ServiceError):
     return service_error_response(exc)
 
-@app.get("/debug/pool")
+@app.get(
+    "/debug/pool",
+    description="gets the database connection pool status",
+)
 def pool_status():
     p = engine.pool
     if isinstance(p, QueuePool):
         return {"checked_out": p.checkedout(), "idle": p.checkedin(), "in_use": p.checkedout(), "overflow": p.overflow()}
     return p.status()
 
-@app.get("/debug/hi")
+@app.get(
+    "/debug/hi",
+    description="returns a debug greeting",
+)
 def say_hi():
     return "hello :D"
 
