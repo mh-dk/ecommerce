@@ -1,13 +1,14 @@
 from fastapi import APIRouter
-from ecommerce.users.views import router as users_router
+
 from ecommerce.auth.views import router as auth_router
-from ecommerce.vendors.views import router as vendors_router
-from ecommerce.vendor_page.views import router as vendor_page_router
-from ecommerce.products.views import router as products_router
-from ecommerce.product_page.views import router as product_page_router
-from ecommerce.rating.views import router as rating_router
-from ecommerce.wallet.views import router as wallet_router
 from ecommerce.cart.views import router as cart_router
+from ecommerce.product_page.views import router as product_page_router
+from ecommerce.products.views import router as products_router
+from ecommerce.rating.views import router as rating_router
+from ecommerce.users.views import router as users_router
+from ecommerce.vendor_page.views import router as vendor_page_router
+from ecommerce.vendors.views import router as vendors_router
+from ecommerce.wallet.views import router as wallet_router
 
 router = APIRouter()
 

@@ -1,10 +1,13 @@
-from typing import Literal
 from datetime import datetime
+from typing import Literal
+
 from argon2.exceptions import VerifyMismatchError
 from pydantic import BaseModel
-from sqlalchemy import BigInteger, String, DateTime, Text, func
+from sqlalchemy import BigInteger, DateTime, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
+
 from ecommerce.core import Base, ph
+
 
 # [---- orm models ----]
 class User(Base):
@@ -41,7 +44,7 @@ class UserOut(BaseModel):
 
 # [---- error models ----]
 class UserNotFoundDetails(BaseModel):
-    indicator: Literal["id"] | Literal["phone"]
+    indicator: Literal["id", "phone"]
     value: int | str
 
 class DuplicatePhoneNumberDetails(BaseModel):

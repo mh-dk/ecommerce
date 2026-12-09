@@ -1,23 +1,19 @@
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
+
 import jwt
 from sqlalchemy.orm import Session
+
 from ecommerce import config
-from ecommerce.core import Session as SessionMaker, ph
-from ecommerce.users.models import (
-    UserIn
-)
+from ecommerce.auth.exceptions import BadToken, WrongCredentials
+from ecommerce.auth.models import AuthToken, LoginForm
+from ecommerce.core import Session as SessionMaker
+from ecommerce.core import ph
 from ecommerce.users import service as users_service
-from ecommerce.auth.models import (
-    AuthToken,
-    LoginForm
-)
-from ecommerce.auth.exceptions import (
-    BadToken,
-    WrongCredentials
-)
+from ecommerce.users.models import UserIn
+
 
 def generate_token(user_id: int):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return jwt.encode(
         {
             "sub": str(user_id),

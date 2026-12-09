@@ -1,6 +1,8 @@
 import os
 from typing import overload
+
 from dotenv import load_dotenv
+
 
 @overload
 def config(name: str) -> str: ...

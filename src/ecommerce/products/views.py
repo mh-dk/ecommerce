@@ -1,17 +1,19 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+
 from ecommerce.auth.models import BadTokenResponse
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUsersId
+
+from . import service as product_service
 from .models import (
     CreateAccessDeniedResponse,
     ProductIn,
-    ProductNotFoundResponse, 
+    ProductNotFoundResponse,
     ProductOut,
-    ProductPQuery
+    ProductPQuery,
 )
-from . import service as product_service
 
 router = APIRouter()
 

@@ -5,7 +5,6 @@ import uuid
 from dotenv import load_dotenv
 from locust import HttpUser, between, task
 
-
 load_dotenv(override=True)
 
 

@@ -1,9 +1,12 @@
-from typing import Annotated
 from contextlib import contextmanager
+from typing import Annotated
+
 from argon2 import PasswordHasher
 from fastapi import Depends
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session as SqlAlchemySession
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import Session as SqlAlchemySession
+
 from ecommerce import config
 
 engine = create_engine(

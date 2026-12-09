@@ -1,12 +1,10 @@
 from fastapi import APIRouter
+
 from ecommerce.auth.models import BadTokenResponse
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUsersId
-from ecommerce.wallet.models import (
-    DepositIn,
-    NotEnoughCreditResponse, 
-    WithdrawIn
-)
+from ecommerce.wallet.models import DepositIn, NotEnoughCreditResponse, WithdrawIn
+
 from . import service as wallet_service
 
 router = APIRouter()

@@ -1,33 +1,19 @@
 import random
-from tqdm import tqdm
+
 from faker import Faker
 from sqlalchemy import delete
-from ecommerce.config import (
-    LOCUST_LOGIN_PHONE,
-    LOCUST_LOGIN_PASSWORD
-)
+from tqdm import tqdm
+
+from ecommerce.config import LOCUST_LOGIN_PASSWORD, LOCUST_LOGIN_PHONE
 from ecommerce.core import Session
-from ecommerce.users import service as users_service
-from ecommerce.users.models import (
-    User,
-    UserIn
-)
-from ecommerce.users.exceptions import (
-    DuplicatePhoneNumber
-)
-from ecommerce.vendors import service as vendors_service
-from ecommerce.vendors.models import (
-    Vendor,
-    VendorIn
-)
-from ecommerce.vendors.execptions import (
-    VendorDoesNotExist
-)
 from ecommerce.products import service as products_service
-from ecommerce.products.models import (
-    Product,
-    ProductIn
-)
+from ecommerce.products.models import Product, ProductIn
+from ecommerce.users import service as users_service
+from ecommerce.users.exceptions import DuplicatePhoneNumber
+from ecommerce.users.models import User, UserIn
+from ecommerce.vendors import service as vendors_service
+from ecommerce.vendors.execptions import VendorDoesNotExist
+from ecommerce.vendors.models import Vendor, VendorIn
 
 NUMBER_OF_SAMPLES = 100_000
 faker = Faker('fa_IR')
@@ -125,7 +111,7 @@ def main():
         for _ in tqdm(range(NUMBER_OF_SAMPLES)):
             while True:
                 try:
-                    product = products_service.create_product(
+                    products_service.create_product(
                         ProductIn(
                             vendor_id=random.randint((fake_vendor_start or 0)+1, fake_vendor_end-1),
                             description=faker.text(200),

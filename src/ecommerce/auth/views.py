@@ -1,13 +1,9 @@
 from fastapi import APIRouter
+
+from ecommerce.auth.models import LoginForm, WrongCredentialsResponse
 from ecommerce.core import DbSession
-from ecommerce.auth.models import (
-    LoginForm,
-    WrongCredentialsResponse
-)
-from ecommerce.users.models import (
-    DuplicatePhoneNumberResponse,
-    UserIn
-)
+from ecommerce.users.models import DuplicatePhoneNumberResponse, UserIn
+
 from . import service as auth_service
 
 router = APIRouter()

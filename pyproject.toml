@@ -31,6 +31,9 @@ entrypoint = "ecommerce:app"
 dev = [
     "debugpy>=1.8.22",
 ]
+lint = [
+    "ruff>=0.17.6",
+]
 load-test = [
     "faker>=40.63.0",
     "locust>=2.47.0",

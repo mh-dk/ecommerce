@@ -1,8 +1,11 @@
 from typing import Never
 
 from sqlalchemy.orm import Session
-from ecommerce.users.models import User
+
 from ecommerce.location import service as location_service
+from ecommerce.users.models import User
+
+from .execptions import VendorDoesNotExist
 from .models import (
     Vendor,
     VendorDoesNotExistDetails,
@@ -12,9 +15,7 @@ from .models import (
     VendorPFilter,
     VendorPQuery,
 )
-from .execptions import (
-    VendorDoesNotExist
-)
+
 
 def raise_not_found(id: int) -> Never:
     raise VendorDoesNotExist("id", id).add_details(

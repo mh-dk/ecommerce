@@ -1,8 +1,6 @@
 from ecommerce.exceptions import ServiceError
-from ecommerce.products.models import (
-    CreateAccessDeniedDetails,
-    ProductNotFoundDetails
-)
+from ecommerce.products.models import CreateAccessDeniedDetails, ProductNotFoundDetails
+
 
 class ProductNotFound(ServiceError[ProductNotFoundDetails]):
     status_code = 404

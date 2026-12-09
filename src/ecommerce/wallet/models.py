@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+
 # [---- logic models ----]
 class DepositIn(BaseModel):
     amount: int

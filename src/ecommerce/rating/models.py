@@ -1,8 +1,11 @@
 from decimal import Decimal
+
 from pydantic import BaseModel, Field
 from sqlalchemy import DECIMAL, BigInteger, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
+
 from ecommerce.core import Base
+
 
 # [---- orm models ----]
 class Rating(Base):

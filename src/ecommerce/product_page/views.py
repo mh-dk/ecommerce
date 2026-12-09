@@ -1,12 +1,11 @@
 from fastapi import APIRouter
+
 from ecommerce.core import DbSession
-from ecommerce.products.models import (
-    ProductNotFoundResponse
-)
+from ecommerce.product_page import service
 from ecommerce.product_page.models import (
     ProductPageOut,
 )
-from ecommerce.product_page import service
+from ecommerce.products.models import ProductNotFoundResponse
 
 router = APIRouter()
 

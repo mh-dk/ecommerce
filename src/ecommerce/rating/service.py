@@ -1,17 +1,14 @@
 from decimal import Decimal
+
 from sqlalchemy.orm import Session
-from ecommerce.products.models import (
-    Product
-)
+
 from ecommerce.products import service as products_service
-from ecommerce.vendors.models import (
-    Vendor
-)
-from ecommerce.vendors import service as vendors_service
+from ecommerce.products.models import Product
 from ecommerce.rating.exceptions import InvalidRate
-from .models import (
-    Rating
-)
+from ecommerce.vendors import service as vendors_service
+from ecommerce.vendors.models import Vendor
+
+from .models import Rating
 
 MIN_RATE = 0
 MAX_RATE = 5

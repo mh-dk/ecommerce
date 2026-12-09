@@ -1,14 +1,13 @@
 from typing import Literal
+
 from pydantic import BaseModel, Field
 from sqlalchemy import BigInteger, ForeignKey, SmallInteger
 from sqlalchemy.orm import Mapped, mapped_column
+
 from ecommerce.core import Base
-from ecommerce.products.models import (
-    ProductOut
-)
-from ecommerce.vendors.models import (
-    VendorOut
-)
+from ecommerce.products.models import ProductOut
+from ecommerce.vendors.models import VendorOut
+
 
 # [---- database models ----]
 class CartItem(Base):
@@ -26,11 +25,11 @@ class CartAddOut(BaseModel):
 class CartPageOut(BaseModel):
     count: int
     total: int
-    items: list["CartPageItems"]
+    items: list[CartPageItems]
 
 class CartPageItems(BaseModel):
     vendor: VendorOut
-    items: list["CartPageProducts"]
+    items: list[CartPageProducts]
 
 class CartPageProducts(BaseModel):
     product: ProductOut

@@ -1,14 +1,14 @@
-from typing import Literal
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
+
 from pydantic import BaseModel
 from sqlalchemy import DECIMAL, BigInteger, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
+
 from ecommerce.core import Base
-from ecommerce.pagination.models import (
-    PBody,
-    PQuery
-)
+from ecommerce.pagination.models import PBody, PQuery
+
 
 # [---- orm models ----]
 class Vendor(Base):

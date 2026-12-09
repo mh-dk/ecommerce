@@ -1,12 +1,8 @@
 from sqlalchemy.orm import Session
-from .models import (
-    Province,
-    City
-)
-from .exceptions import (
-    LocationNotExists,
-    LocationMismatch
-)
+
+from .exceptions import LocationMismatch, LocationNotExists
+from .models import City, Province
+
 
 def validate(province: str, city: str, session: Session):
     city_obj = session.get(City, city)

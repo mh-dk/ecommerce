@@ -1,12 +1,11 @@
 from fastapi import APIRouter
+
 from ecommerce.core import DbSession
-from ecommerce.vendors.models import (
-    VendorDoesNotExistResponse
-)
+from ecommerce.vendor_page import service
 from ecommerce.vendor_page.models import (
     VendorPageOut,
 )
-from ecommerce.vendor_page import service
+from ecommerce.vendors.models import VendorDoesNotExistResponse
 
 router = APIRouter()
 

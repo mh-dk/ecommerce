@@ -1,8 +1,7 @@
 from ecommerce.exceptions import ServiceError
-from .models import (
-    UserNotFoundDetails,
-    DuplicatePhoneNumberDetails
-)
+
+from .models import DuplicatePhoneNumberDetails, UserNotFoundDetails
+
 
 class UserNotFound(ServiceError[UserNotFoundDetails]):
     status_code=404

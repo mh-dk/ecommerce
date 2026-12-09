@@ -1,22 +1,22 @@
 from typing import Never
 
 from sqlalchemy.orm import Session
+
 from ecommerce.vendors import service as vendors_service
 from ecommerce.vendors.models import Vendor
+
+from .exceptions import CreateAccessDenied, ProductNotFound
 from .models import (
     CreateAccessDeniedDetails,
     Product,
-    ProductNotFoundDetails,
     ProductIn,
+    ProductNotFoundDetails,
     ProductOut,
-    ProductPFilter,
     ProductPBody,
+    ProductPFilter,
     ProductPQuery,
 )
-from .exceptions import (
-    CreateAccessDenied, 
-    ProductNotFound
-)
+
 
 def raise_not_found(id: int) -> Never:
     raise ProductNotFound("id", id).add_details(

@@ -1,16 +1,10 @@
 from fastapi import APIRouter
-from ecommerce.auth.models import (
-    BadTokenResponse
-)
+
+from ecommerce.auth.models import BadTokenResponse
+from ecommerce.cart.models import CantAddProductResponse, CartAddOut, CartPageOut
 from ecommerce.core import DbSession
-from ecommerce.cart.models import (
-    CantAddProductResponse,
-    CartAddOut,
-    CartPageOut
-)
-from ecommerce.users.dependencies import (
-    CurrentUsersId
-)
+from ecommerce.users.dependencies import CurrentUsersId
+
 from . import service as cart_service
 
 router = APIRouter()

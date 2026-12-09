@@ -1,5 +1,7 @@
 from ecommerce.exceptions import ServiceError
+
 from .models import VendorDoesNotExistDetails
+
 
 class VendorDoesNotExist(ServiceError[VendorDoesNotExistDetails]):
     status_code = 404

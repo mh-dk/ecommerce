@@ -1,12 +1,13 @@
 from decimal import Decimal
 from typing import Annotated
+
 from fastapi import APIRouter, Query
+
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUsersId
-from .models import (
-    InvalidRateResponse
-)
+
 from . import service as rating_service
+from .models import InvalidRateResponse
 
 router = APIRouter()
 

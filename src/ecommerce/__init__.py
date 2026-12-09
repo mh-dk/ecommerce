@@ -1,6 +1,7 @@
-from sqlalchemy.pool import QueuePool
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy.pool import QueuePool
+
 from .core import Base, engine
 from .exceptions import ServiceError
 from .views import router

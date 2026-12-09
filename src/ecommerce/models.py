@@ -1,9 +1,7 @@
-from typing import Generic, TypeVar
 from pydantic import BaseModel
 
-T = TypeVar("T", bound=BaseModel)
 
-class ServiceErrorModel(BaseModel, Generic[T]):
+class ServiceErrorModel[T: BaseModel](BaseModel):
     code: int
     msg: str
     details: T

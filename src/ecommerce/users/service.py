@@ -1,15 +1,18 @@
 from sqlalchemy.orm import Session
+
 from ecommerce.core import ph
+
+from .exceptions import (
+    DuplicatePhoneNumber,
+    UserNotFound,
+)
 from .models import (
     DuplicatePhoneNumberDetails,
     User,
     UserIn,
     UserNotFoundDetails,
 )
-from .exceptions import (
-    DuplicatePhoneNumber,
-    UserNotFound,
-)
+
 
 def get(user_id: int, session: Session):
     return session.get(User, user_id)

@@ -1,14 +1,13 @@
 from typing import Annotated
+
 from fastapi import Depends, Header
-from ecommerce.core import db_session
+
 from ecommerce.auth import service as auth_service
-from ecommerce.auth.exceptions import (
-    BadToken
-)
-from ecommerce.users.models import (
-    User
-)
+from ecommerce.auth.exceptions import BadToken
+from ecommerce.core import db_session
 from ecommerce.users import service as users_service
+from ecommerce.users.models import User
+
 
 def current_user_id(
     Authorization: Annotated[str, Header()]

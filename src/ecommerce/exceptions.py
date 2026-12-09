@@ -1,9 +1,7 @@
-from typing import Generic, TypeVar
 from pydantic import BaseModel
 
-T = TypeVar("T", bound=BaseModel)
 
-class ServiceError(Exception, Generic[T]):
+class ServiceError[T:BaseModel](Exception):
     status_code = 400
     error_code = "service.error"
     msg_template = "error at {location}"

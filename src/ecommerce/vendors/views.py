@@ -1,18 +1,14 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+
 from ecommerce.core import DbSession
-from ecommerce.users.dependencies import CurrentUser, CurrentUsersId
-from ecommerce.products.models import (
-    ProductOut
-)
-from .models import (
-    VendorIn,
-    VendorOut,
-    VendorPQuery
-)
-from . import service as vendors_service
 from ecommerce.products import service as products_service
+from ecommerce.products.models import ProductOut
+from ecommerce.users.dependencies import CurrentUser, CurrentUsersId
+
+from . import service as vendors_service
+from .models import VendorIn, VendorOut, VendorPQuery
 
 router = APIRouter()
 

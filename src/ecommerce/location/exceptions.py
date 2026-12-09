@@ -1,8 +1,7 @@
 from ecommerce.exceptions import ServiceError
-from .models import (
-    LocationNotExistsDetails,
-    LocationMismatchDetails
-)
+
+from .models import LocationMismatchDetails, LocationNotExistsDetails
+
 
 class LocationNotExists(ServiceError[LocationNotExistsDetails]):
     status_code = 422

@@ -1,22 +1,17 @@
 from sqlalchemy import delete
-from sqlalchemy.sql.functions import sum, coalesce
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.functions import coalesce, sum
+
+from ecommerce.cart.exceptions import CantAddProduct, ProductNotInCart
 from ecommerce.cart.models import (
     CantAddProductDetails,
     CartItem,
 )
-from ecommerce.products.models import (
-    Product
-)
 from ecommerce.products import service as products_service
-from ecommerce.vendors.models import (
-    Vendor
-)
+from ecommerce.products.models import Product
 from ecommerce.vendors import service as vendors_service
-from ecommerce.cart.exceptions import (
-    CantAddProduct,
-    ProductNotInCart
-)
+from ecommerce.vendors.models import Vendor
+
 
 def add(user_id: int, product: Product | int, session: Session):
     if isinstance(product, int):
@@ -121,21 +116,21 @@ def count(user_id: int, session:Session, product_id: int | None = None):
 
 def clear(user_id: int, session: Session, product_id: int | None = None):
     if product_id:
-        session.execute((
+        session.execute(
             delete(CartItem)
             .where(
                 CartItem.user_id == user_id,
                 CartItem.product_id == product_id
             )
-        ))
+        )
 
     else:
-        session.execute((
+        session.execute(
             delete(CartItem)
             .where(
                 CartItem.user_id == user_id
             )
-        ))
+        )
 
 def remove(user_id: int, product_id: int, session: Session):
     item = get(user_id, product_id, session)

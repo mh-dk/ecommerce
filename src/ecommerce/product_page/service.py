@@ -1,12 +1,9 @@
-from sqlalchemy import select
 from sqlalchemy.orm import Session
-from ecommerce.products.models import (
-    Product
-)
+
 from ecommerce.products import service as products_service
-from ecommerce.vendors.models import (
-    Vendor
-)
+from ecommerce.products.models import Product
+from ecommerce.vendors.models import Vendor
+
 
 def get(id: int, session: Session):
     row = session.query(Product, Vendor).join(

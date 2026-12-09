@@ -1,13 +1,11 @@
 from fastapi import APIRouter
-from ecommerce.auth.models import (
-    BadTokenResponse
-)
+
+from ecommerce.auth.models import BadTokenResponse
 from ecommerce.core import DbSession
 from ecommerce.users.models import UserNotFoundResponse, UserOut
-from .dependencies import (
-    CurrentUser
-)
+
 from . import service as users_service
+from .dependencies import CurrentUser
 
 router = APIRouter()
 

@@ -1,14 +1,23 @@
-from typing import Literal
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
+
 from pydantic import BaseModel, Field
-from sqlalchemy import BigInteger, DateTime, Integer, Numeric, ForeignKey, Text, String, func
-from sqlalchemy.orm import Mapped, mapped_column
-from ecommerce.core import Base
-from ecommerce.pagination.models import (
-    PBody,
-    PQuery
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    func,
 )
+from sqlalchemy.orm import Mapped, mapped_column
+
+from ecommerce.core import Base
+from ecommerce.pagination.models import PBody, PQuery
+
 
 # [---- orm models ----]
 class Product(Base):

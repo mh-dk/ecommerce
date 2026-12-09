@@ -1,8 +1,11 @@
 from typing import Literal
-from sqlalchemy import ForeignKey, String
-from sqlalchemy.orm import mapped_column, Mapped
+
 from pydantic import BaseModel
+from sqlalchemy import ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column
+
 from ecommerce.core import Base
+
 
 # [---- orm models ----]
 class Province(Base):
