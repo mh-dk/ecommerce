@@ -18,7 +18,7 @@ router = APIRouter()
     }
 )
 def cart_page(current_user_id: CurrentUsersId, db_session: DbSession):
-    return cart_service.get_page(current_user_id, db_session)
+    return cart_service.get_tree(current_user_id, db_session)
 
 @router.get(
     "/count",

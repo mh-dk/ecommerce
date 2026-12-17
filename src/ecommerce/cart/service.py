@@ -6,6 +6,8 @@ from ecommerce.cart.exceptions import CantAddProduct, ProductNotInCart
 from ecommerce.cart.models import (
     CantAddProductDetails,
     CartItem,
+    CartTree,
+    CartTreeItem,
 )
 from ecommerce.products import service as products_service
 from ecommerce.products.models import Product
@@ -51,7 +53,7 @@ def add(user_id: int, product: Product | int, session: Session):
 def get(user_id:int, product_id: int, session: Session):
     return session.get(CartItem, (user_id, product_id))
 
-def get_page(user_id: int, session: Session):
+def get_tree(user_id: int, session: Session) -> CartTree:
     row = (
         session.query(CartItem, Product, Vendor)
         .join(Product, CartItem.product_id == Product.id)
@@ -66,7 +68,7 @@ def get_page(user_id: int, session: Session):
         Vendor, 
         list[dict[str, Product | int]]
     ] = {}
-    cart_items: list[dict[str, Vendor | list[dict[str, Product | int]]]] = []
+    cart_items: list[CartTreeItem] = []
 
     for cart_item, product, vendor in row:
         count += cart_item.count
@@ -89,17 +91,18 @@ def get_page(user_id: int, session: Session):
             )
 
     for vendor, items in tree.items():
-        cart_items.append({
+        cart_items.append(
+            CartTreeItem.model_validate({
                 "vendor": vendor,
                 "items": items
-            }
+            }, from_attributes=True)
         )
 
-    return {
-        "count": count,
-        "total": total,
-        "items": cart_items
-    }
+    return CartTree(
+        count=count,
+        total=total,
+        items=cart_items
+    )
 
 def count(user_id: int, session:Session, product_id: int | None = None):
     if product_id:

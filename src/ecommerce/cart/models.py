@@ -35,6 +35,20 @@ class CartPageProducts(BaseModel):
     product: ProductOut
     count: int
 
+# tree
+class CartTree(BaseModel):
+    count: int
+    total: int
+    items: list[CartTreeItem]
+
+class CartTreeItem(BaseModel):
+    vendor: VendorOut
+    items: list[CartTreeProduct]
+
+class CartTreeProduct(BaseModel):
+    product: ProductOut
+    count: int
+
 # [---- error models ----]
 class CantAddProductDetails(BaseModel):
     reason: Literal["same_owners", "out_of_stock"]
