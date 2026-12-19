@@ -5,6 +5,7 @@ from .models import (
     InsufficientCreditDetails,
     InsufficientStockDetails,
     InvalidCancellationDetails,
+    InvalidConfirmationDetails,
 )
 
 
@@ -36,3 +37,9 @@ class InvalidCancellation(ServiceError[InvalidCancellationDetails]):
     status_code = 409
     error_code = "order.cancel_invalid"
     msg_template = "this order cannot be cancelled"
+
+
+class InvalidConfirmation(ServiceError[InvalidConfirmationDetails]):
+    status_code = 409
+    error_code = "order.confirm_invalid"
+    msg_template = "this order cannot be confirmed"
