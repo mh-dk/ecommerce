@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.pool import QueuePool
 
-from .core import Base, engine
+from .core import engine
 from .exceptions import ServiceError
 from .views import router
 
@@ -40,5 +40,3 @@ def say_hi():
     return "hello :D"
 
 app.include_router(router)
-
-Base.metadata.create_all(engine)

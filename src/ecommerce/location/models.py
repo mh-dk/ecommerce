@@ -17,7 +17,7 @@ class City(Base):
     __tablename__ = "cities"
 
     name: Mapped[str] = mapped_column(String(20), primary_key=True)
-    province_name = mapped_column(String(20), ForeignKey("provinces.id"))
+    province_name = mapped_column(String(20), ForeignKey("provinces.name"))
 
 # [---- error models ----]
 class LocationNotExistsDetails(BaseModel):

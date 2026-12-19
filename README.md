@@ -35,9 +35,15 @@ A FastAPI e-commerce backend built with SQLAlchemy and PostgreSQL.
    python -c "import secrets; print(secrets.token_urlsafe(48))"
    ```
 
-3. Create the PostgreSQL database referenced by `SQLALCHEMY_URL`.
+3. Create the PostgreSQL database referenced by `SQLALCHEMY_URL`, then apply the
+   migrations:
 
-   SQLAlchemy tables are generated automatically when the application starts. `Base.metadata.create_all(engine)` creates missing tables, but does not alter or migrate existing tables.
+   ```powershell
+   uv run alembic upgrade head
+   ```
+
+   The application does not create or alter tables at startup. Schema changes
+   are managed by Alembic.
 
 ## Run
 
@@ -59,6 +65,38 @@ The API documentation is available at:
 - ReDoc: `http://127.0.0.1:8000/redoc`
 
 The FastAPI entry point is `ecommerce:app`.
+
+## Database migrations
+
+Alembic reads `SQLALCHEMY_URL` from `.env` and uses the SQLAlchemy metadata
+from the application's ORM models.
+
+Apply all pending migrations:
+
+```powershell
+uv run alembic upgrade head
+```
+
+After changing an ORM model, create a migration:
+
+```powershell
+uv run alembic revision --autogenerate -m "describe the schema change"
+```
+
+Review the generated file under `migrations/versions` before applying it:
+
+```powershell
+uv run alembic upgrade head
+```
+
+Useful commands:
+
+```powershell
+uv run alembic current        # Current database revision
+uv run alembic history        # Migration history
+uv run alembic downgrade -1   # Undo the latest migration
+uv run alembic upgrade +1     # Apply the next migration
+```
 
 ## Environment Variables
 
