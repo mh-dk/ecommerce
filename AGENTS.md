@@ -16,7 +16,8 @@ lib.py -> functionalities used only as tools
 #### exceptions
 everytime a service is rasing an exception that could be handeled or its not fetal and program braking, it has to raise an ServiceError(see sec/ecommerce/exceptions.py). for examples, see exceptions.py anywhere else in the project.
 ## testing
-there is currently no real-time or unit testing in this project. dont need to write one.
+unit tests live in tests/ and run against an in-memory sqlite database: `uv run pytest`.
+there is no e2e or smoke testing against the dev database. dont need to write one.
 ## lint
 this project uses ruff for linting.
 ## notes

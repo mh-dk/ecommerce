@@ -28,9 +28,18 @@ build-backend = "uv_build"
 [tool.fastapi]
 entrypoint = "ecommerce:app"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# the local .env JWT_SECRET is shorter than 32 bytes; drop this filter
+# once a longer secret is set
+filterwarnings = [
+    "ignore::jwt.warnings.InsecureKeyLengthWarning",
+]
+
 [dependency-groups]
 dev = [
     "debugpy>=1.8.22",
+    "pytest>=9.2.0",
 ]
 lint = [
     "ruff>=0.17.6",
