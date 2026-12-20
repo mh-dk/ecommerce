@@ -35,6 +35,14 @@ def get_or_raise(vendor_id: int, session: Session):
 
     return vendor
 
+def get_owned(vendor_id: int, owner_id: int, session: Session):
+    """gets the vendor for the user owning it. to everyone else it is as good as non-existent."""
+    vendor = get(vendor_id, session)
+    if not vendor or vendor.owner_id != owner_id:
+        raise_not_found(vendor_id)
+
+    return vendor
+
 def get_by_owner(owner_id: int, session: Session):
     return session.query(Vendor).where(Vendor.owner_id == owner_id).all()
 

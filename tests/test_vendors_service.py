@@ -29,6 +29,20 @@ def test_get_by_owner(session, make_user, make_vendor):
     assert vendor in vendors_service.get_by_owner(owner.id, session)
     assert vendors_service.get_by_owner(other.id, session) == []
 
+def test_get_owned(session, make_user, make_vendor):
+    owner = make_user(phone="09120000025")
+    other = make_user(phone="09120000026")
+    vendor = make_vendor(owner=owner)
+
+    assert vendors_service.get_owned(vendor.id, owner.id, session) is vendor
+
+    # to someone else the vendor is as good as non-existent
+    with pytest.raises(VendorDoesNotExist):
+        vendors_service.get_owned(vendor.id, other.id, session)
+
+    with pytest.raises(VendorDoesNotExist):
+        vendors_service.get_owned(999, owner.id, session)
+
 
 def test_create_validates_the_location_and_saves(session, make_user):
     session.add_all(

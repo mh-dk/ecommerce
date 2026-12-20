@@ -6,6 +6,7 @@ from ecommerce.order.views import router as order_router
 from ecommerce.product_page.views import router as product_page_router
 from ecommerce.products.views import router as products_router
 from ecommerce.rating.views import router as rating_router
+from ecommerce.stats.views import router as stats_router
 from ecommerce.users.views import router as users_router
 from ecommerce.vendor_page.views import router as vendor_page_router
 from ecommerce.vendors.views import router as vendors_router
@@ -23,3 +24,4 @@ router.include_router(rating_router, prefix="/rating", tags=["Rating"])
 router.include_router(wallet_router, prefix="/wallet", tags=["Wallet"])
 router.include_router(cart_router, prefix="/cart", tags=["Cart"])
 router.include_router(order_router, prefix="/orders", tags=["Orders"])
+router.include_router(stats_router, prefix="/stats", tags=["Stats"])

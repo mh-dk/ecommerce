@@ -42,6 +42,7 @@ dev = [
     "pytest>=9.2.0",
 ]
 lint = [
+    "mypy>=2.5.0",
     "ruff>=0.17.6",
 ]
 load-test = [

@@ -113,6 +113,7 @@ uv run alembic upgrade +1     # Apply the next migration
 | Users | `/users` |
 | Vendors | `/vendors` |
 | Products | `/products` |
+| Statistics | `/stats` |
 
 Protected routes require an `Authorization: Bearer <token>` header.
 

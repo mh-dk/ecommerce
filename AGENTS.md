@@ -14,11 +14,15 @@ exceptions.py -> error objects
 dependencies.py -> fastapi annotated dependencies
 lib.py -> functionalities used only as tools
 #### exceptions
-everytime a service is rasing an exception that could be handeled or its not fetal and program braking, it has to raise an ServiceError(see sec/ecommerce/exceptions.py). for examples, see exceptions.py anywhere else in the project.
+everytime a service is rasing an exception that could be handeled or its not fetal and program braking, it has to raise an ServiceError (see src/ecommerce/exceptions.py — for actual uses, see exceptions.py anywhere else in the project).
 ## testing
 unit tests live in tests/ and run against an in-memory sqlite database: `uv run pytest`.
 there is no e2e or smoke testing against the dev database. dont need to write one.
 ## lint
 this project uses ruff for linting.
 ## notes
-performance is very important.
+- performance is very important.
+- use existing functions and classes as much as possible. change them even– if makes sense.
+- keep the structure. create new modules or change already existing one's but keep the structure.
+- try to avoid circular imports. if two modules are going to depend on each other, create a new module that implements things that are curcilar (see vendor_page).
+- if for any reason you had to break the structure, explain why in comment in where you did it

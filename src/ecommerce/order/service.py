@@ -114,7 +114,7 @@ def get_for_user(
 ) -> OrderOut | VendorOrderOut:
     """gets an order for the user who placed it, or with `vendor_id` the slice sent to their vendor."""
     if vendor_id is not None:
-        vendor = _owned_vendor(vendor_id, user_id, session)
+        vendor = vendors_service.get_owned(vendor_id, user_id, session)
         order = session.get(Order, order_id)
         if not order or not _scoped_items(order, vendor):
             raise OrderNotFound()
@@ -201,7 +201,7 @@ def pagination(
     """searches and paginates the orders of the user, or with `vendor_id` the orders sent to their vendor."""
     status = query.p_filter.status if query.p_filter else None
     search = query.p_q.strip() if query.p_q else ""
-    vendor = None if vendor_id is None else _owned_vendor(vendor_id, user_id, session)
+    vendor = None if vendor_id is None else vendors_service.get_owned(vendor_id, user_id, session)
 
     if vendor is None:
         filtered_query = session.query(Order).where(Order.user_id == user_id)
@@ -314,7 +314,7 @@ def cancel(
     if vendor_id is not None and not reason:
         raise ValueError("a reason is required to cancel as a vendor.")
 
-    vendor = None if vendor_id is None else _owned_vendor(vendor_id, user_id, session)
+    vendor = None if vendor_id is None else vendors_service.get_owned(vendor_id, user_id, session)
     order, scoped = _lock_order(order_id, user_id, session, vendor)
 
     # the user can only back out while no vendor confirmed theirs yet. a vendor can cancel its whole slice.
@@ -346,7 +346,7 @@ def cancel(
 
 def confirm(order_id: int, user_id: int, session: Session, *, vendor_id: int) -> VendorOrderOut:
     """confirms the slice of the order sent to the vendor, and pays the vendor its share."""
-    vendor = _owned_vendor(vendor_id, user_id, session)
+    vendor = vendors_service.get_owned(vendor_id, user_id, session)
     order, scoped = _lock_order(order_id, user_id, session, vendor)
 
     if scoped[0].status != "pending":
@@ -367,14 +367,6 @@ def confirm(order_id: int, user_id: int, session: Session, *, vendor_id: int) ->
     _sync_order_status(order, now)
     session.flush()
     return _vendor_order_out(order, vendor)
-
-
-def _owned_vendor(vendor_id: int, user_id: int, session: Session) -> Vendor:
-    """a vendor the user does not own is as good as non-existent to them."""
-    vendor = vendors_service.get(vendor_id, session)
-    if not vendor or vendor.owner_id != user_id:
-        vendors_service.raise_not_found(vendor_id)
-    return vendor
 
 
 def _scoped_items(order: Order, vendor: Vendor | None) -> list[OrderItem]:
