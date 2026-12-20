@@ -24,6 +24,5 @@ this project uses ruff for linting and mypy for type checking. both have to pass
 - `uv run --group lint mypy`
 
 mypy is strict, except that annotations are optional. a function without a return annotation returns `Any` to mypy, so whatever comes out of it goes unchecked: annotate what you write — return types above all — instead of adding `# type: ignore` or loosening the config.
-`src/ecommerce/fake.py` is left out of the type check: it is out of date and calls service functions that no longer exist.
 ## notes
 performance is very important.
