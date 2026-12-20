@@ -18,7 +18,7 @@ from ecommerce.vendors.models import Vendor
 def add(user_id: int, product: Product | int, session: Session):
     if isinstance(product, int):
         product = products_service.get_or_raise(product, session)
-    vendor: Vendor = vendors_service.get(product.vendor_id, session) # type: ignore
+    vendor: Vendor = vendors_service.get(product.vendor_id, session)
 
     if user_id == vendor.owner_id:
         raise CantAddProduct().add_details(

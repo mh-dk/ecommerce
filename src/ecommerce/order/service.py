@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import overload
+from typing import Any, overload
 
 from sqlalchemy import Exists, exists, or_
 from sqlalchemy.orm import Session
@@ -35,6 +35,7 @@ from .models import (
     OrderPFilter,
     OrderPQuery,
     OrderSliceState,
+    OrderStatus,
     OrderVendorOut,
     VendorOrderOut,
     VendorOrderPBody,
@@ -251,6 +252,9 @@ def pagination(
     total = filtered_query.count()
     orders = filtered_query.offset(query.p_start).limit(query.p_size).all()
 
+    # a user pages through summaries of their orders, a vendor through the slices sent to them.
+    body: type[OrderPBody | VendorOrderPBody]
+    items: list[dict[str, Any]] | list[VendorOrderOut]
     if vendor is None:
         body = OrderPBody
         order_filter = query.p_filter or OrderPFilter()
@@ -413,7 +417,7 @@ def _sync_order_status(order: Order, now: datetime, reason: str | None = None) -
     """derives the status of the order from its slices, keeping its audit columns in step."""
     statuses = {item.status for item in order.items}
     if statuses == {"cancelled"}:
-        status = "cancelled"
+        status: OrderStatus = "cancelled"
     elif "cancelled" in statuses:
         status = "partially_cancelled"
     elif statuses == {"confirmed"}:

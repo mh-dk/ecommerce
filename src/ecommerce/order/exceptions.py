@@ -1,3 +1,5 @@
+from typing import Any
+
 from ecommerce.exceptions import ServiceError
 
 from .models import (
@@ -27,7 +29,7 @@ class InsufficientStock(ServiceError[InsufficientStockDetails]):
     msg_template = "one or more cart products do not have enough stock"
 
 
-class OrderNotFound(ServiceError):
+class OrderNotFound(ServiceError[Any]):
     status_code = 404
     error_code = "order.not_found"
     msg_template = "no order with this id was found"

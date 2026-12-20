@@ -1,4 +1,4 @@
-from typing import overload
+from typing import Any, overload
 
 from sqlalchemy import distinct, func
 from sqlalchemy.orm import Session
@@ -41,11 +41,14 @@ def get(
     the vendor has to be the user's own: a vendor the user does not own is as good as non-existent to them.
     """
     if vendor_id is not None:
+        if user_id is None:
+            # without a user nobody owns the vendor
+            vendors_service.raise_not_found(vendor_id)
         vendors_service.get_owned(vendor_id, user_id, session)
 
     by_status = _sold_by_status(session, vendor_id)
     orders, buyers, units, total = by_status.get("confirmed", NOT_SOLD)
-    stats = {
+    stats: dict[str, Any] = {
         "orders_count": orders,
         "customers_count": buyers,
         "items_sold": units,
@@ -72,13 +75,13 @@ def top_products(session: Session, limit: int, *, vendor_id: int | None = None) 
     sales = sales.where(OrderItem.status == "confirmed")
     if vendor_id is not None:
         sales = sales.where(OrderItem.vendor_id == vendor_id)
-    sales = sales.group_by(OrderItem.product_id).subquery("sales")
+    per_product = sales.group_by(OrderItem.product_id).subquery("sales")
 
     rows = (
-        session.query(Product, sales.c.sold, sales.c.sales)
-        .join(sales, Product.id == sales.c.product_id)
+        session.query(Product, per_product.c.sold, per_product.c.sales)
+        .join(per_product, Product.id == per_product.c.product_id)
         # the most units first. what made more money breaks a tie.
-        .order_by(sales.c.sold.desc(), sales.c.sales.desc(), Product.id)
+        .order_by(per_product.c.sold.desc(), per_product.c.sales.desc(), Product.id)
         .limit(limit)
         .all()
     )

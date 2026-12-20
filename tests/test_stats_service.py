@@ -11,6 +11,7 @@ from ecommerce.stats import service as stats_service
 from ecommerce.stats.models import StatsOut, StatusOut
 from ecommerce.users.models import User
 from ecommerce.vendors.execptions import VendorDoesNotExist
+from ecommerce.vendors.models import Vendor
 
 
 def _buy(session: Session, buyer: User, *lines: tuple[Product, int]) -> OrderOut:
@@ -87,7 +88,7 @@ def market(session, make_user, make_vendor, make_product) -> SimpleNamespace:
     )
 
 
-def _of_vendor(market, vendor, owner) -> StatsOut:
+def _of_vendor(market, vendor: Vendor, owner: User) -> StatsOut:
     return stats_service.get(market.session, user_id=owner.id, vendor_id=vendor.id)
 
 

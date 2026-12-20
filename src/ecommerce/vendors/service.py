@@ -94,7 +94,7 @@ def pagination(
         column = sort_columns[sort]
         sort_direction = query.p_sort_dir
         if sort_direction is None:
-            sort_direction = "asc" if sort == "cheapest" else "desc"
+            sort_direction = "desc"
         ordering = column.asc() if sort_direction == "asc" else column.desc()
         filtered_query = filtered_query.order_by(ordering)
 

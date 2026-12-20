@@ -34,6 +34,7 @@ def test_create_rejects_a_duplicate_phone(session, make_user):
     with pytest.raises(DuplicatePhoneNumber) as exc_info:
         users_service.create(user_in, session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.value == "09120000002"
 
 
@@ -47,6 +48,7 @@ def test_get_or_raise_raises_for_a_missing_user(session):
     with pytest.raises(UserNotFound) as exc_info:
         users_service.get_or_raise(999, session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.indicator == "id"
     assert exc_info.value.details.value == 999
 
@@ -66,4 +68,5 @@ def test_get_by_phone_or_raise(session, make_user):
     with pytest.raises(UserNotFound) as exc_info:
         users_service.get_by_phone_or_raise("missing", session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.indicator == "phone"

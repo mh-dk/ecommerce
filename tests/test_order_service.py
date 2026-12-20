@@ -103,6 +103,7 @@ def test_checkout_an_empty_cart_raises(shop):
     with pytest.raises(EmptyCart) as exc_info:
         order_service.checkout(shop.buyer.id, shop.session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.reason == "cart_empty"
     assert shop.session.query(Order).count() == 0
 
@@ -114,6 +115,7 @@ def test_checkout_with_not_enough_stock_raises(shop):
     with pytest.raises(InsufficientStock) as exc_info:
         order_service.checkout(shop.buyer.id, session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.product_id == shop.product_a.id
     assert exc_info.value.details.requested == 11
     assert exc_info.value.details.available == 10
@@ -129,6 +131,7 @@ def test_checkout_with_not_enough_credit_raises(shop):
     with pytest.raises(InsufficientCredit) as exc_info:
         order_service.checkout(shop.buyer.id, session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.required == 200
     assert exc_info.value.details.available == 10
     assert session.query(Order).count() == 0
@@ -228,6 +231,7 @@ def test_buyer_cannot_cancel_once_a_slice_is_confirmed(shop):
     with pytest.raises(InvalidCancellation) as exc_info:
         order_service.cancel(order.id, shop.buyer.id, session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.status == "confirmed"
 
 
@@ -243,6 +247,7 @@ def test_buyer_cannot_cancel_an_already_cancelled_order(shop):
     with pytest.raises(InvalidCancellation) as exc_info:
         order_service.cancel(order.id, shop.buyer.id, session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.status == "cancelled"
 
 
@@ -305,6 +310,7 @@ def test_vendor_cannot_cancel_an_already_cancelled_slice(shop):
             reason="again",
         )
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.status == "cancelled"
 
 
@@ -355,6 +361,7 @@ def test_confirm_rejects_a_cancelled_slice(shop):
             order.id, shop.owner_a.id, session, vendor_id=shop.vendor_a.id
         )
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.status == "cancelled"
 
 

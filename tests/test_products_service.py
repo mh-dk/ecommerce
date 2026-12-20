@@ -39,6 +39,7 @@ def test_create_for_someone_elses_vendor_is_denied(session, make_user, make_vend
             session,
         )
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.reason == "vendor"
     assert exc_info.value.details.value == vendor.id
 
@@ -63,6 +64,7 @@ def test_get_or_raise(session, make_user, make_vendor, make_product):
     with pytest.raises(ProductNotFound) as exc_info:
         products_service.get_or_raise(999, session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.value == 999
 
 

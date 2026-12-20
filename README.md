@@ -66,6 +66,16 @@ The API documentation is available at:
 
 The FastAPI entry point is `ecommerce:app`.
 
+## Lint and type checking
+
+Ruff lints the code and mypy type checks it. Both tools are in the `lint`
+dependency group, so they are run with `--group lint`:
+
+```powershell
+uv run --group lint ruff check .
+uv run --group lint mypy
+```
+
 ## Database migrations
 
 Alembic reads `SQLALCHEMY_URL` from `.env` and uses the SQLAlchemy metadata
