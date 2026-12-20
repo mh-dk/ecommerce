@@ -26,10 +26,10 @@ def raise_not_found(id: int) -> Never:
         )
     )
 
-def get(product_id: int, session: Session):
+def get(product_id: int, session: Session) -> Product | None:
     return session.get(Product, product_id)
 
-def get_or_raise(product_id: int, session: Session):
+def get_or_raise(product_id: int, session: Session) -> Product:
     product = get(product_id, session)
     if not product:
         raise_not_found(product_id)

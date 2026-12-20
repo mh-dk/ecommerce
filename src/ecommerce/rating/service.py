@@ -21,7 +21,7 @@ def submit(user_id: int, product_id: int, rate: Decimal, session: Session) -> fl
         raise InvalidRate(MIN_RATE, MAX_RATE)
 
     product = products_service.get_or_raise(product_id, session)
-    vendor: Vendor = vendors_service.get(product.vendor_id, session) # type: ignore
+    vendor: Vendor = vendors_service.get(product.vendor_id, session)
 
     rating_instence = get(user_id, product.id, session)
 
@@ -71,7 +71,7 @@ def submit(user_id: int, product_id: int, rate: Decimal, session: Session) -> fl
         vendor.total_ratings += 1
         vendor.rating = vendor_score / vendor.total_ratings
 
-        rating_instence = session.add(
+        session.add(
             Rating(
                 user_id=user_id,
                 product_id=product_id,

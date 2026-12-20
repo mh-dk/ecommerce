@@ -18,6 +18,7 @@ def test_get_or_raise_raises_for_a_missing_vendor(session):
         vendors_service.get_or_raise(999, session)
 
     assert exc_info.value.status_code == 404
+    assert exc_info.value.details is not None
     assert exc_info.value.details.value == 999
 
 

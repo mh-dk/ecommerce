@@ -36,6 +36,30 @@ filterwarnings = [
     "ignore::jwt.warnings.InsecureKeyLengthWarning",
 ]
 
+[tool.mypy]
+python_version = "3.14"
+files = ["src", "tests", "migrations"]
+# resolve `ecommerce` to this source tree when a single file is checked, instead of the
+# installed package, which carries no py.typed marker
+mypy_path = ["src"]
+plugins = ["pydantic.mypy"]
+# everything strict asks for, except the annotations: every function body is checked, but a
+# function without annotations is not an error. drop these lines as modules get annotated.
+strict = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_decorators = false
+disallow_untyped_calls = false
+# the fake data script calls service functions that no longer exist, so it is skipped
+# until it is fixed or removed
+exclude = ["src/ecommerce/fake\\.py$"]
+
+[tool.pydantic-mypy]
+# by default the plugin types every field as Any and swallows unknown arguments
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
 [dependency-groups]
 dev = [
     "debugpy>=1.8.22",

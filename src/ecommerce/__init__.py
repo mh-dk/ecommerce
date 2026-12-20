@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.pool import QueuePool
@@ -8,7 +10,7 @@ from .views import router
 
 app = FastAPI()
 
-def service_error_response(exc: ServiceError):
+def service_error_response(exc: ServiceError[Any]):
     return JSONResponse(
         {
             "code": exc.error_code,
@@ -19,7 +21,7 @@ def service_error_response(exc: ServiceError):
     )
 
 @app.exception_handler(ServiceError)
-async def service_error_hanler(request: Request, exc: ServiceError):
+async def service_error_hanler(request: Request, exc: ServiceError[Any]):
     return service_error_response(exc)
 
 @app.get(

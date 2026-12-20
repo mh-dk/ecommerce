@@ -44,6 +44,7 @@ def test_add_rejects_the_vendors_own_products(session, make_user, make_vendor, m
     with pytest.raises(CantAddProduct) as exc_info:
         cart_service.add(owner.id, product, session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.reason == "same_owners"
 
 
@@ -57,6 +58,7 @@ def test_add_rejects_more_than_the_stock(session, make_user, make_vendor, make_p
     with pytest.raises(CantAddProduct) as exc_info:
         cart_service.add(user.id, product, session)
 
+    assert exc_info.value.details is not None
     assert exc_info.value.details.reason == "out_of_stock"
 
 
