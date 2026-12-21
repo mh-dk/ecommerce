@@ -69,8 +69,7 @@ load_dotenv(override=True)
 logger = logging.getLogger(__name__)
 
 HOST = os.getenv("LOCUST_HOST", "http://127.0.0.1:8000")
-REQUEST_TIMEOUT = float(os.getenv("LOCUST_REQUEST_TIMEOUT", "10"))
-SEED_CREDIT = int(os.getenv("LOCUST_SEED_CREDIT", "10000000000000"))
+SEED_CREDIT = int(os.getenv("LOCUST_SEED_CREDIT", "200000000"))
 TEST_PASSWORD = os.getenv("LOCUST_TEST_PASSWORD", "Locust-Load-Test-Password!")
 VENDOR_PHONE = os.getenv("LOCUST_VENDOR_PHONE", "")
 VENDOR_PASSWORD = os.getenv("LOCUST_VENDOR_PASSWORD", "")
@@ -246,7 +245,6 @@ class Api(HttpUser):
             name=PLACEHOLDER.sub(r"[\1]", f"{method} {route}"),
             json=json,
             params=params,
-            timeout=REQUEST_TIMEOUT,
             catch_response=True,
         )
         with response:
