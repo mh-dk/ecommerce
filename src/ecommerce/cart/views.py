@@ -1,13 +1,15 @@
 from fastapi import APIRouter
 
 from ecommerce.auth.models import BadTokenResponse
+from ecommerce.cache import lib as cache
+from ecommerce.cache.models import Groups
 from ecommerce.cart.models import CantAddProductResponse, CartAddOut, CartPageOut
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUsersId
 
 from . import service as cart_service
 
-router = APIRouter()
+router = APIRouter(route_class=cache.CachedRoute)
 
 @router.get(
     "/",
@@ -17,6 +19,8 @@ router = APIRouter()
         401: {"model": BadTokenResponse}
     }
 )
+# the cards of the vendors are on the page: it is built again when one of them changes
+@cache.page(groups=(Groups.CART,), private=True, related=cache.cards(Groups.VENDOR, "items", "vendor"))
 def cart_page(current_user_id: CurrentUsersId, db_session: DbSession):
     return cart_service.get_tree(current_user_id, db_session)
 
@@ -27,6 +31,7 @@ def cart_page(current_user_id: CurrentUsersId, db_session: DbSession):
         401: {"model": BadTokenResponse}
     }
 )
+@cache.page(groups=(Groups.CART,), private=True)
 def number_of_items_in_cart(current_user_id: CurrentUsersId, db_session:DbSession):
     return cart_service.count(current_user_id, db_session)
 
@@ -37,6 +42,7 @@ def number_of_items_in_cart(current_user_id: CurrentUsersId, db_session:DbSessio
         401: {"model": BadTokenResponse}
     }
 )
+@cache.page(groups=(Groups.CART,), private=True)
 def number_of_this_product_in_cart(product_id: int, current_user_id: CurrentUsersId, db_session:DbSession):
     return {
         "count": cart_service.count(current_user_id, db_session, product_id)

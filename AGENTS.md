@@ -24,6 +24,13 @@ this project uses ruff for linting and mypy for type checking. both have to pass
 - `uv run --group lint mypy`
 
 mypy is strict, except that annotations are optional. a function without a return annotation returns `Any` to mypy, so whatever comes out of it goes unchecked: annotate what you write — return types above all — instead of adding `# type: ignore` or loosening the config.
+## caching
+GET routes are cached in redis (`src/ecommerce/cache/`). it only stays correct as long as every write tells the cache what it touched, so:
+- a new GET route goes on a router made with `APIRouter(route_class=cache.CachedRoute)` and is marked `@cache.page(...)` under the `@router.get`. give it the groups its response is built from (`cache.models.Groups`), and `private=True` when the response is the caller's own.
+- a write that changes what a cached response is built from calls `cache.service.invalidate(session, <groups>)` before the session commits. it takes effect on commit only. a new product or vendor also makes every search for its kind be made again (`searches=`), and a rating every search sorted by rating.
+- a route that is money, or whose freshness no write can vouch for, is not marked.
+- `cache.service.listing` and `rows` are how a listing is paginated: the search is kept, the rows of a page are read by their ids.
+- `X-Cache` on a response and `GET /debug/cache` tell how the cache is doing. tests for it are in tests/test_cache_routes.py and tests/test_cache_service.py, with redis in memory (tests/conftest.py).
 ## notes
 - performance is very important.
 - use existing functions and classes as much as possible. change them even– if makes sense.

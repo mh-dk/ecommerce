@@ -2,6 +2,8 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.functions import coalesce, sum
 
+from ecommerce.cache import service as cache_service
+from ecommerce.cache.models import Groups
 from ecommerce.cart.exceptions import CantAddProduct, ProductNotInCart
 from ecommerce.cart.models import (
     CantAddProductDetails,
@@ -45,6 +47,7 @@ def add(user_id: int, product: Product | int, session: Session):
             CantAddProductDetails(reason="out_of_stock")
         )
 
+    _changed(session, user_id)
     return {
         "product": product,
         "count": item.count
@@ -134,6 +137,7 @@ def clear(user_id: int, session: Session, product_id: int | None = None):
                 CartItem.user_id == user_id
             )
         )
+    _changed(session, user_id)
 
 def remove(user_id: int, product_id: int, session: Session):
     item = get(user_id, product_id, session)
@@ -141,9 +145,16 @@ def remove(user_id: int, product_id: int, session: Session):
     if item:
         if item.count > 1:
             item.count -= 1
+            _changed(session, user_id)
             return item.count
         
         session.delete(item)
+        _changed(session, user_id)
         return 0
 
     raise ProductNotInCart()
+
+
+def _changed(session: Session, user_id: int) -> None:
+    """the cart of the user changed: its pages are built again."""
+    cache_service.invalidate(session, Groups.CART.format(user_id=user_id))

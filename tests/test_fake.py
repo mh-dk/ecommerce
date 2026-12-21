@@ -901,8 +901,9 @@ def test_main_refuses_what_is_not_a_number_of_samples(argument, session_factory,
         assert session.query(User).count() == 0
 
 
-def test_main_wipes_the_database_when_it_is_told_to(monkeypatch, session_factory, user_that_was_there):
+def test_main_wipes_the_database_when_it_is_told_to(monkeypatch, session_factory, user_that_was_there, memory):
     asked = answers(monkeypatch, "y")
+    memory.set("ecommerce:page:/products/1?", b"{}")
 
     fake.main(["4"])
 
@@ -910,13 +911,16 @@ def test_main_wipes_the_database_when_it_is_told_to(monkeypatch, session_factory
     with session_factory() as session:
         assert session.query(User).count() == 4
         assert session.query(User).filter_by(phone_number=OLD_PHONE).first() is None
+    # the ids are used again: a page kept from before would be of what was deleted
+    assert memory.keys() == []
 
 
 @pytest.mark.parametrize("answer", ["n", "NO", ""])
 def test_main_keeps_the_database_unless_it_is_told_to_wipe(
-    monkeypatch, session_factory, user_that_was_there, answer
+    monkeypatch, session_factory, user_that_was_there, answer, memory
 ):
     asked = answers(monkeypatch, answer)
+    memory.set("ecommerce:page:/products/1?", b"{}")
 
     fake.main(["4"])
 
@@ -925,6 +929,8 @@ def test_main_keeps_the_database_unless_it_is_told_to_wipe(
     with session_factory() as session:
         assert session.query(User).count() == 5
         assert session.query(User).filter_by(phone_number=OLD_PHONE).first() is not None
+    # what the cache kept is not: the rows went in behind the services, which tell it of changes
+    assert memory.keys() == []
 
 
 def test_main_asks_again_until_the_wipe_question_is_answered(

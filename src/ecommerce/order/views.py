@@ -3,6 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from ecommerce.auth.models import BadTokenResponse
+from ecommerce.cache import lib as cache
+from ecommerce.cache.models import Groups
 from ecommerce.core import DbSession
 from ecommerce.users.dependencies import CurrentUsersId
 from ecommerce.vendors.models import VendorDoesNotExistResponse
@@ -24,7 +26,7 @@ from .models import (
     VendorOrderPQuery,
 )
 
-router = APIRouter()
+router = APIRouter(route_class=cache.CachedRoute)
 
 
 @router.post(
@@ -49,6 +51,7 @@ def checkout(
     description="Searches and paginates the current user's orders by order ID, product title, or vendor name.",
     response_model=OrderPBody,
 )
+@cache.page(groups=(Groups.ORDERS,), private=True)
 def order_pagination(
     query: Annotated[OrderPQuery, Query()],
     current_user_id: CurrentUsersId,
@@ -65,6 +68,8 @@ def order_pagination(
         404: {"model": OrderNotFoundResponse},
     },
 )
+# the cards of the vendors are on the page: it is built again when one of them changes
+@cache.page(groups=(Groups.ORDER,), private=True, related=cache.cards(Groups.VENDOR, "vendors", "vendor"))
 def get_order(
     order_id: int,
     current_user_id: CurrentUsersId,
@@ -99,6 +104,7 @@ def cancel_order(
         404: {"model": VendorDoesNotExistResponse},
     },
 )
+@cache.page(groups=(Groups.VENDOR_ORDERS,), private=True)
 def vendor_order_pagination(
     vendor_id: int,
     query: Annotated[VendorOrderPQuery, Query()],
@@ -117,6 +123,7 @@ def vendor_order_pagination(
         404: {"model": OrderNotFoundResponse},
     },
 )
+@cache.page(groups=(Groups.ORDER, Groups.VENDOR_ORDERS), private=True)
 def get_order_for_vendor(
     order_id: int,
     vendor_id: int,

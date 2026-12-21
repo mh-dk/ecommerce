@@ -7,6 +7,7 @@ A FastAPI e-commerce backend built with SQLAlchemy and PostgreSQL.
 - Python 3.14 or later
 - [uv](https://docs.astral.sh/uv/)
 - PostgreSQL
+- Redis, for the cache. Without it the API still runs, reading everything from the database
 
 ## Setup
 
@@ -114,6 +115,48 @@ uv run alembic upgrade +1     # Apply the next migration
 | --- | --- |
 | `SQLALCHEMY_URL` | PostgreSQL SQLAlchemy connection URL |
 | `JWT_SECRET` | Secret key used to sign and verify HS256 bearer tokens |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_DB`, `REDIS_PASSWORD` | Where the cache is kept (default `127.0.0.1`, `6379`, `1`, no password) |
+| `REDIS_TIMEOUT` | Seconds to wait for Redis before it is left alone (default `0.5`) |
+| `CACHE_ENABLED` | `0` turns the cache off (default: on) |
+| `CACHE_TTL` | Seconds a page may be served again at most (default `600`) |
+| `CACHE_TTL_SHORT` | Seconds a page that no write can keep current may lag behind: statistics, listings, the vendor page (default `30`) |
+| `CACHE_TTL_SEARCH` | Seconds a search keeps listing the same rows in the same order (default `3600`) |
+
+## Caching
+
+Every GET route whose response can be served again is cached in Redis, except the ones that are
+money (`/users/me/balance`, `/wallet/*`). A cached response is answered on the event loop: no
+worker thread and no database connection is taken for it.
+
+A page is served again only while what it was built from is unchanged. Each write tells the
+cache what it touched (`cache.service.invalidate`) and that takes effect when its transaction
+commits, so a page never shows a change that was rolled back or is still uncommitted. Pages that
+are a user's own (the cart, the orders, the statistics) are kept per user and only looked up for
+a request with a valid token.
+
+To see it work, ask for a page twice and read the `X-Cache` header: `miss` the first time, `hit`
+after, and `miss` again after a write that touches it. `bypass` means the cache was not asked:
+it is off, out of reach, or the page cannot be known to be the caller's own. `GET /debug/cache`
+gives the totals: hits, misses, what was kept, and the errors.
+
+What may lag behind the database:
+
+- The statistics, by up to `CACHE_TTL_SHORT`: nothing short of counting again tells when they
+  change.
+- Which rows a listing has and in what order, and which products a vendor page calls its top
+  ones, by up to `CACHE_TTL_SHORT`. The rows themselves are shown as they are now. A product or
+  vendor added makes every listing be searched again at once, and so does a rating for the
+  listings sorted by rating.
+- Everything else, only when the database was changed behind the services. `fake` forgets the
+  cache when it seeds; anything else that writes to the database directly should call
+  `cache.service.flush()`.
+
+What a listing matches is searched once and kept for `CACHE_TTL_SEARCH`, so that a page of it is
+read by its ids instead of being searched again. Among rows that sort equal the oldest come
+first, so that every page is in the same order.
+
+When Redis cannot be reached, the API answers from the database and Redis is left alone for five
+seconds before it is asked again.
 
 ## API Routes
 
@@ -170,6 +213,11 @@ What is bound to happen while doing business — a product sold out, an order th
 gone, a slice a colleague got to first — is counted as a success, so the failure count stays a
 signal about the server. `POST /products/` is left out: it cannot insert a row while it never
 sets `images_folder`.
+
+With the cache on, how often a run is answered from it depends on how pages are asked for. The
+locust file draws ids, search words, pages and sorts at random from pools that keep growing, so
+one page is rarely asked for twice and `X-Cache` is mostly `miss` there. That is the load, not
+the cache: what its searches match is kept and used again, and `GET /debug/cache` has the totals.
 
 The locust file reads `.env`. Its variables:
 

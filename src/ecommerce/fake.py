@@ -9,7 +9,7 @@ generated. it is asked for when it is left out.
 before anything is generated it is asked whether the database should be wiped. with yes
 everything in it is deleted, in the same transaction as the generation: afterwards either the
 whole new set is there or nothing has changed. with no, which a bare enter says as well, the
-new rows go in next to what is there.
+new rows go in next to what is there. what the cache kept is forgotten once they are in.
 
 every account has the password in `LOCUST_LOGIN_PASSWORD`, or `PASSWORD` when it is not set. the
 accounts the locust file logs in with are signed up when they are missing: the buyer of
@@ -43,6 +43,7 @@ from sqlalchemy import delete, insert, select, update
 from sqlalchemy.orm import Session
 
 from ecommerce import config, env
+from ecommerce.cache import service as cache_service
 from ecommerce.cart.models import CartItem
 from ecommerce.core import Session as SessionMaker
 from ecommerce.core import ph
@@ -637,6 +638,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     print(f"[ generating {count} samples ]", flush=True)
     with SessionMaker.begin() as session:
         saved = seed(count, session, wipe=wipe)
+    # the rows went in behind the services, which are the ones that tell the cache of a change:
+    # what was kept may show what is no longer there, or not show what was added
+    cache_service.flush()
     file = save_ids(saved)
 
     picked = ", ".join(f"{len(ids)} {name}" for name, ids in saved.items())

@@ -1,7 +1,10 @@
-from typing import Never
+from typing import Any, Never
 
+from sqlalchemy import ColumnExpressionArgument
 from sqlalchemy.orm import Session
 
+from ecommerce.cache import service as cache_service
+from ecommerce.cache.models import Groups
 from ecommerce.location import service as location_service
 from ecommerce.users.models import User
 
@@ -63,7 +66,23 @@ def create(model: VendorIn, user: User, session: Session):
     session.add(vendor)
     session.flush()
 
+    # the user owns one more: wherever their vendors are listed is built again, and every
+    # search for vendors may list something else now
+    cache_service.invalidate(
+        session,
+        Groups.OWNED_VENDORS.format(user_id=user.id),
+        Groups.VENDORS,
+        searches=("vendors",),
+    )
     return vendor
+
+def changed(session: Session, *vendor_ids: int) -> None:
+    """the rows of the vendors changed, their rating or their products count: their pages are
+    built again.
+    """
+    cache_service.invalidate(
+        session, *(Groups.VENDOR.format(id=vendor_id) for vendor_id in vendor_ids)
+    )
 
 def pagination(
     query: VendorPQuery,
@@ -86,24 +105,38 @@ def pagination(
         )
 
     sort = query.p_sort or "most_relatable"
-    sort_columns = {
-        "rating": Vendor.rating,
-    }
 
-    if sort in sort_columns:
-        column = sort_columns[sort]
-        sort_direction = query.p_sort_dir
-        if sort_direction is None:
-            sort_direction = "desc"
-        ordering = column.asc() if sort_direction == "asc" else column.desc()
-        filtered_query = filtered_query.order_by(ordering)
+    # the oldest come first among equals, on every page: what the search listed and a page
+    # read past it line up
+    ordering: tuple[ColumnExpressionArgument[Any], ...] = (Vendor.id,)
+    # how the rows are ordered, as a search is told from another
+    ordered_by = (Vendor.id.key, "asc")
+    if sort == "rating":
+        direction = query.p_sort_dir or "desc"
+        ordering = (Vendor.rating.asc() if direction == "asc" else Vendor.rating.desc(), Vendor.id)
+        ordered_by = (Vendor.rating.key, direction)
+    filtered_query = filtered_query.order_by(*ordering)
 
-    total = filtered_query.count()
-    vendors = (
-        filtered_query
-        .offset(query.p_start)
-        .limit(query.p_size)
-        .all()
+    # what matches is searched once and kept, and a page of it is read by its ids
+    total, ids = cache_service.listing(
+        (Groups.VENDORS, ordered_by, query.p_q, vendor_filter.model_dump()),
+        lambda: (
+            filtered_query.count(),
+            [
+                pk
+                for pk, in filtered_query.with_entities(Vendor.id)
+                .limit(cache_service.WINDOW)
+                .all()
+            ],
+        ),
+    )
+    vendors = cache_service.rows(
+        ids,
+        total,
+        query.p_start,
+        query.p_size,
+        by_ids=lambda wanted: session.query(Vendor).where(Vendor.id.in_(wanted)).all(),
+        page=lambda: filtered_query.offset(query.p_start).limit(query.p_size).all(),
     )
 
     return VendorPBody.model_validate(

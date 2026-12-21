@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
+from ecommerce.cache import service as cache_service
+from ecommerce.cache.models import Groups
 from ecommerce.products import service as products_service
 from ecommerce.products.models import Product
 from ecommerce.rating.exceptions import InvalidRate
@@ -78,6 +80,13 @@ def submit(user_id: int, product_id: int, rate: Decimal, session: Session) -> fl
                 rate=rate
             )
         )
+    # the rating shows on the product, on what the vendor sells, and on the vendor itself. and
+    # it moves both in every search ordered by rating
+    products_service.changed(session, (product.id, vendor.id))
+    vendors_service.changed(session, vendor.id)
+    cache_service.invalidate(
+        session, searches=(Groups.PRODUCTS_BY_RATING, Groups.VENDORS_BY_RATING)
+    )
     # release product and vendor
     session.commit()
     return float(product.rating)

@@ -1,13 +1,15 @@
 from fastapi import APIRouter
 
 from ecommerce.auth.models import BadTokenResponse
+from ecommerce.cache import lib as cache
+from ecommerce.cache.models import Groups
 from ecommerce.core import DbSession
 from ecommerce.users.models import UserNotFoundResponse, UserOut
 
 from . import service as users_service
 from .dependencies import CurrentUser
 
-router = APIRouter()
+router = APIRouter(route_class=cache.CachedRoute)
 
 @router.get(
     "/me",
@@ -17,6 +19,7 @@ router = APIRouter()
         401: {"model": BadTokenResponse}
     }
 )
+@cache.page(groups=(Groups.USER,), private=True)
 def get_current_user(current_user: CurrentUser):
     return current_user
 
@@ -40,6 +43,7 @@ def get_current_users_balance(current_user: CurrentUser):
         404: {"model": UserNotFoundResponse}
     }
 )
+@cache.page(groups=(Groups.USER,), ids={"user_id": "{id}"})
 def get_user_by_id(id: int, session:DbSession):
     return users_service.get_or_raise(id, session)
     

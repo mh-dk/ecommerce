@@ -4,8 +4,11 @@ from typing import Any, overload
 from sqlalchemy import Exists, exists, or_
 from sqlalchemy.orm import Session
 
+from ecommerce.cache import service as cache_service
+from ecommerce.cache.models import Groups
 from ecommerce.cart import service as cart_service
 from ecommerce.cart.models import CartItem
+from ecommerce.products import service as products_service
 from ecommerce.products.models import Product
 from ecommerce.users import service as users_service
 from ecommerce.vendors import service as vendors_service
@@ -102,6 +105,9 @@ def checkout(user_id: int, session: Session) -> OrderOut:
 
     user.balance -= total
     cart_service.clear(user_id, session)
+    # the stock of what was sold, and the order that now exists for the buyer and the vendors
+    products_service.changed(session, *((product.id, vendor.id) for _item, product, vendor in rows))
+    _moved(session, order, *(vendor.id for _item, _product, vendor in rows))
     session.flush()
     return get_for_user(order.id, user_id, session)
 
@@ -344,6 +350,9 @@ def cancel(
         session,
     )
     _sync_order_status(order, now, reason)
+    # the stock is back, and the order moved on for the buyer and every vendor holding a slice
+    products_service.changed(session, *((item.product_id, item.vendor_id) for item in cancellable))
+    _moved(session, order, *(item.vendor_id for item in order.items))
     session.flush()
     return _order_out(order, session) if vendor is None else _vendor_order_out(order, vendor)
 
@@ -369,8 +378,20 @@ def confirm(order_id: int, user_id: int, session: Session, *, vendor_id: int) ->
         session,
     )
     _sync_order_status(order, now)
+    _moved(session, order, vendor.id)
     session.flush()
     return _vendor_order_out(order, vendor)
+
+
+def _moved(session: Session, order: Order, *vendor_ids: int) -> None:
+    """the order moved on: every page of it is built again, for the buyer and for the vendors
+    that hold a slice of it."""
+    cache_service.invalidate(
+        session,
+        Groups.ORDER.format(order_id=order.id),
+        Groups.ORDERS.format(user_id=order.user_id),
+        *(Groups.VENDOR_ORDERS.format(vendor_id=vendor_id) for vendor_id in vendor_ids),
+    )
 
 
 def _scoped_items(order: Order, vendor: Vendor | None) -> list[OrderItem]:
