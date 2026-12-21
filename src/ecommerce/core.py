@@ -12,7 +12,7 @@ from ecommerce import config
 engine = create_engine(
     config.SQLALCHEMY_URL,
     pool_size=config.SQLALCHEMY_POOL_SIZE,
-    max_overflow=config.SQLALCHEMY_POOL_SIZE,
+    max_overflow=config.SQLALCHEMY_MAX_OVERFLOW,
     pool_timeout=30,
     pool_pre_ping=True,
 )

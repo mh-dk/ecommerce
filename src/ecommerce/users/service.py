@@ -28,7 +28,7 @@ def get_or_raise(user_id: int, session: Session):
         )
     return user
 
-def get_by_phone(phone_number: str, session: Session):
+def get_by_phone(phone_number: str, session: Session) -> User | None:
     return session.query(User).where(User.phone_number == phone_number).first()
 
 def get_by_phone_or_raise(phone_number: str, session: Session):
